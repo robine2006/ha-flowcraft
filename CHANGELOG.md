@@ -5,6 +5,7 @@
 - **Zoom**, **fit to screen** and **tidy up** buttons (Ctrl + mouse wheel zooms too).
 - *Simulate* with a selected node only plays the strand it belongs to.
 - Documentation: screenshots, new sections, current HACS steps.
+- 2026-12-16 08:00 UTC, documentation only: screenshots for all node types and the main dialogs.
 
 ## 0.9.60 (2026-12-16 07:00 UTC)
 - The palette only shows nodes that work in this Home Assistant (matching entities, push service, Home Assistant Cloud with Alexa); unavailable ones are hidden instead of greyed out.

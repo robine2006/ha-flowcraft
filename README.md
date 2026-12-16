@@ -49,6 +49,12 @@ The card takes up the full available height and needs no further configuration �
 
 ## Usage
 
+<img src="docs/werkzeugleiste.png" alt="Toolbar">
+
+<img src="docs/verbinden.png" alt="Connecting nodes">
+
+<img src="docs/einstellungen.png" alt="Node settings">
+
 1. Click **+ Neuer Flow** to create a flow, give it a name.
 2. Add a trigger from the left palette (e.g. "Bewegung" for a motion sensor), then a condition and/or action, and connect them by dragging from the round output port to the next node's input port.
 3. Click a node to edit its settings in the right-hand inspector panel.
@@ -62,6 +68,8 @@ The card takes up the full available height and needs no further configuration �
 ![Last real run](docs/last-run.png)
 
 ### Triggers ("Wenn")
+
+<img src="docs/bausteine-ausloeser.png" alt="All triggers">
 
 | Node | What it does | Key fields |
 |---|---|---|
@@ -82,7 +90,11 @@ A flow can contain several trigger nodes at once — each fires the flow (or its
 
 > 🔛 **Alexa switch (On/Off).** Connect the **On** output to the actions that should run when switched on, and the **Off** output to the ones for switching off (leave one empty if you only need one direction). On deploy FlowCraft automatically creates a real `input_boolean` helper with that name, exposes **only the helper** to Alexa (Alexa treats it as a normal switch, so "Alexa, turn Morning light on/off" works natively), and builds two scripts plus a small helper automation that runs the matching script when the helper toggles. Deleting the node or the flow removes the helper, scripts, automation and the Alexa exposure again. If a newly created switch does not show up in Alexa after a few minutes, say "Alexa, discover devices" once.
 
+<img src="docs/alexa-schalter.png" alt="Alexa switch">
+
 ### Conditions ("Falls")
+
+<img src="docs/bausteine-bedingungen.png" alt="All conditions">
 
 | Node | What it checks |
 |---|---|
@@ -100,6 +112,10 @@ Every condition has two outputs: top = "yes", bottom = "no". Leave the bottom ou
 
 ### Actions ("Dann")
 
+<img src="docs/bausteine-aktionen.png" alt="All actions">
+
+<img src="docs/mehrere-geraete.png" alt="Switch several devices">
+
 | Node | What it does |
 |---|---|
 | 💡 Device on/off/toggle | Switches a light/switch/etc. on, off or toggles it (optional brightness % for lights) |
@@ -114,6 +130,8 @@ Every condition has two outputs: top = "yes", bottom = "no". Leave the bottom ou
 | 🔁 Repeat | Repeats everything downstream N times |
 
 ### Optional: filtering by integration
+
+<img src="docs/integrationen.png" alt="Integration filter" width="400">
 
 Click **⚙ Integrationen** to choose which of your installed integrations should populate the entity pickers. Useful on larger installations where you only want to build flows against certain devices. This is a display-only filter — it doesn't disable anything, it just narrows the dropdown lists.
 

@@ -42,6 +42,8 @@ den gerade ausgewählten Baustein.
 
 ### 2.1 Werkzeugleiste (von links nach rechts)
 
+<img src="docs/werkzeugleiste.png" alt="Werkzeugleiste">
+
 | Element | Bedeutung |
 |---|---|
 | Dropdown (Flow-Auswahl) | Wechselt zwischen deinen gespeicherten Flows (ein Flow = ein Ablauf/eine spätere Automation) |
@@ -66,6 +68,8 @@ den gerade ausgewählten Baustein.
 
 ### 2.2 Bausteinpalette (links)
 
+<img src="docs/palette.png" alt="Bausteinpalette" width="200">
+
 In drei Gruppen sortiert:
 - **Auslöser (Wenn)** – womit ein Ablauf startet
 - **Bedingung (Falls)** – ein Filter, der den Ablauf nur unter bestimmten
@@ -77,6 +81,10 @@ Ein Klick auf einen Baustein in der Palette legt ihn auf der Zeichenfläche ab.
 Die Palette zeigt nur Bausteine, die in deinem Home Assistant funktionieren. Ohne Rollladen gibt es z. B. keinen Rollladen-Baustein, ohne Companion App keine Push-Benachrichtigung, und der Alexa-Schalter braucht Home Assistant Cloud mit aktiviertem Alexa. Kommt ein passendes Gerät dazu, erscheint der Baustein von selbst.
 
 ### 2.3 Zeichenfläche (Canvas)
+
+<img src="docs/verbinden.png" alt="Bausteine verbinden">
+
+*Die Bedingung ist ausgewählt: Die blaue Lauflinie führt hinein, die gelben führen über „Ja“ und „Nein“ hinaus.*
 
 - Bausteine lassen sich mit der Maus verschieben.
 - Jeder Baustein hat rechts einen kleinen Anschlusspunkt ("Ausgang"). Von dort
@@ -93,6 +101,8 @@ Die Palette zeigt nur Bausteine, die in deinem Home Assistant funktionieren. Ohn
   Einstellungsfeld rechts auf das Löschen-Symbol klicken.
 
 ### 2.4 Einstellungsfeld (rechts)
+
+<img src="docs/einstellungen.png" alt="Einstellungen eines Bausteins">
 
 Sobald ein Baustein angeklickt wird, erscheinen hier seine Einstellungen
 (z. B. welcher Sensor, welcher Schwellenwert, welches Gerät). Pflichtfelder
@@ -127,18 +137,26 @@ Flurlicht ein, warte 5 Minuten, schalte es wieder aus.“
    erscheint auf der Zeichenfläche.
 3. Baustein anklicken, rechts im Feld den passenden Bewegungsmelder
    auswählen.
+<img src="docs/schritt-1-ausloeser.png" alt="Schritt 1 bis 3: Auslöser gewählt">
+
 4. Unter „Bedingung“ auf **„Ist es dunkel?“** klicken, den Helligkeitssensor
    auswählen und ggf. den Schwellenwert anpassen.
 5. Den Ausgang des Bewegungsmelder-Bausteins mit dem Bedingungsbaustein
    verbinden (Linie ziehen).
+<img src="docs/schritt-2-bedingung.png" alt="Schritt 4 und 5: Bedingung verbunden">
+
 6. Unter „Aktion“ auf **„Gerät schalten“** klicken, das Flurlicht auswählen,
    Aktion „Einschalten“.
 7. Den **oberen** (Ja-)Ausgang der Bedingung mit diesem Aktions-Baustein
    verbinden.
 8. Optional: „Verzögerung“-Baustein (5 Minuten) und einen zweiten „Gerät
    schalten“-Baustein (Ausschalten) hinzufügen und der Reihe nach verbinden.
+<img src="docs/schritt-3-fertig.png" alt="Schritt 6 bis 8: fertiger Flow">
+
 9. Auf **„🔍 Simulieren“** klicken, um zu prüfen, ob die Bedingung mit den
    aktuellen Werten wie erwartet reagiert (schaltet noch nichts wirklich).
+<img src="docs/simulieren.png" alt="Ausgabe der Simulation">
+
 10. Auf **„Deploy“** klicken. Die Karte legt jetzt automatisch eine
     Home-Assistant-Automation mit diesem Ablauf an.
 11. Mit **„▶ Test“** einmal probeweise wirklich auslösen.
@@ -151,6 +169,8 @@ erkannt wird.
 ## 4. Alle Bausteine im Detail
 
 ### 4.1 Auslöser (Wenn) – startet einen Ablauf
+
+<img src="docs/bausteine-ausloeser.png" alt="Alle Auslöser">
 
 | Baustein | Was er tut | Wichtige Felder |
 |---|---|---|
@@ -173,7 +193,13 @@ erkannt wird.
 
 > 🔛 **Alexa-Schalter (An/Aus):** Verbinde den Ausgang **„Ein“** mit den Aktionen fürs Einschalten und **„Aus“** mit denen fürs Ausschalten (wer nur eine Richtung braucht, lässt den anderen frei). Beim Klick auf „Deploy“ legt FlowCraft **automatisch** einen echten `input_boolean`-Helfer mit dem eingegebenen Namen an, gibt **nur diesen Helfer** für Alexa frei (Alexa behandelt ihn als normalen Schalter, daher funktioniert „Alexa, schalte **Leselampe an/aus**“ nativ, ohne „aktiviere“) und baut im Hintergrund zwei Skripte sowie eine kleine Hilfs-Automation, die beim Umschalten des Helfers das passende Skript ausführt. Löschst du den Baustein (oder den ganzen Flow), werden Helfer, Skripte, Hilfs-Automation und Alexa-Freigabe automatisch wieder entfernt – es bleiben keine verwaisten Einträge zurück. Taucht ein neuer Schalter nach ein paar Minuten ausnahmsweise nicht bei Alexa auf, hilft einmalig „**Alexa, entdecke Geräte neu**“.
 
+**Alexa-Schalter** mit seinen zwei Ausgängen:
+
+<img src="docs/alexa-schalter.png" alt="Alexa-Schalter">
+
 ### 4.2 Bedingungen (Falls) – lässt den Ablauf nur unter bestimmten Umständen weiterlaufen
+
+<img src="docs/bausteine-bedingungen.png" alt="Alle Bedingungen">
 
 | Baustein | Was er prüft |
 |---|---|
@@ -193,6 +219,8 @@ einfach nichts.
 
 ### 4.3 Aktionen (Dann) – was tatsächlich passiert
 
+<img src="docs/bausteine-aktionen.png" alt="Alle Aktionen">
+
 | Baustein | Was er tut |
 |---|---|
 | 💡 **Gerät schalten** | Schaltet Licht/Schalter/etc. ein/aus/um (bei Licht optional Helligkeit in %) |
@@ -205,6 +233,10 @@ einfach nichts.
 | 🪟 **Rollladen/Cover** | Öffnen/Schließen/Stopp/Position setzen für Rollläden, Markisen etc. |
 | 📱 **Push-Benachrichtigung** | Schickt eine Push-Nachricht an ein Smartphone mit Home-Assistant-App |
 | 🔁 **Wiederholen** | Wiederholt alle danach angeschlossenen Aktionen X-mal |
+
+**Mehrere Geräte schalten:** je Gerät eine eigene Aktion und ein eigener Ausgang.
+
+<img src="docs/mehrere-geraete.png" alt="Mehrere Geräte schalten">
 
 ---
 
@@ -226,6 +258,8 @@ einfach nichts.
 ---
 
 ## 6. Der „Integrationen“-Filter
+
+<img src="docs/integrationen.png" alt="Integrationen-Filter" width="400">
 
 Über **„⚙ Integrationen“** legst du fest, aus welchen HA-Integrationen
 Entitäten in den Auswahlfeldern (z. B. „Bewegungsmelder“, „Gerät schalten“)
