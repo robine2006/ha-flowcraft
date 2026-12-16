@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.9.61 (2026-12-16 07:50 UTC)
+- **Last real run**: shows on the canvas which path the flow took and where it stopped.
+- **Zoom**, **fit to screen** and **tidy up** buttons (Ctrl + mouse wheel zooms too).
+- *Simulate* with a selected node only plays the strand it belongs to.
+- Documentation: screenshots, new sections, current HACS steps.
+
+## 0.9.60 (2026-12-16 07:00 UTC)
+- The palette only shows nodes that work in this Home Assistant (matching entities, push service, Home Assistant Cloud with Alexa); unavailable ones are hidden instead of greyed out.
+- Settings the selected device cannot do are hidden (brightness, cover actions).
+
+## 0.9.59 (2026-12-16 06:50 UTC)
+- *Button / remote*: the event list now shows the events the selected entity really sends (e.g. Homematic `press_short`); an unsuitable event is flagged and blocks deploy.
+- Wires are routed around nodes instead of running underneath them.
+- Selecting a node animates its wires: blue leading in, amber leading out.
+
+## 0.9.58 (2026-12-16 06:45 UTC)
+- Neutral example name for the *Alexa switch* (field label and German guide).
+
 ## 0.9.57
 - *Switch several devices*: every device now has its own output for follow-up actions that apply only to that device. The bottom output ("danach") continues for everything shared. Existing flows are unchanged.
 - *Switch several devices* also shows the live state and time since the last change for each device; button/event entities show "Last: time · event type".

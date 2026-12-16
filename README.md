@@ -2,13 +2,19 @@
 
 *[Deutsche Anleitung lesen](README.de.md)*
 
+![FlowCraft editor](docs/editor.png)
+
 A visual, Node-RED-style flow editor for Home Assistant, built as a single Lovelace custom card. Design your automation logic on a canvas — drag triggers, conditions and actions, wire them together — and FlowCraft compiles it into a native Home Assistant automation (or, for Alexa switches, native HA scripts plus a helper). No YAML required, and nothing runs through a separate add-on: the compiled result is a plain automation/script that lives entirely in your own Home Assistant configuration.
 
 ## Features
 
+> The card's user interface is currently in German.
+
 - Drag-and-drop canvas: triggers (Wenn) → conditions (Falls) → actions (Dann)
 - Compiles directly to native HA automations/scripts — no proxy service, no YAML editing
-- Built-in simulator: step through your flow's logic against your current entity states, without touching any device
+- Built-in simulator: step through your flow's logic against your current entity states, without touching any device. With a node selected, only the strand it belongs to is played
+- Last real run: see on the canvas which path the flow actually took and where it stopped
+- Zoom (buttons or Ctrl + mouse wheel), fit-to-screen and one-click tidy up
 - One-click test run of an already-deployed flow
 - Integration filter: choose which integrations' entities show up in the pickers, so large installations stay manageable
 - Copy/paste, multi-select, undo (Ctrl+Z/C/V)
@@ -19,9 +25,9 @@ A visual, Node-RED-style flow editor for Home Assistant, built as a single Lovel
 
 ### HACS (recommended)
 
-1. In Home Assistant, go to **HACS → Frontend**.
+1. In Home Assistant, open **HACS**.
 2. Click the three-dot menu → **Custom repositories**.
-3. Add this repository's URL, category **Lovelace**.
+3. Add `https://github.com/robine2006/ha-flowcraft`, type **Dashboard**.
 4. Find **FlowCraft** in the list and install it.
 5. Add the resource under **Settings → Dashboards → ⋮ → Resources** if it wasn't added automatically (`/hacsfiles/ha-flowcraft/flowcraft.js`, type: JavaScript Module).
 
@@ -49,6 +55,12 @@ The card takes up the full available height and needs no further configuration �
 4. Click **🔍 Simulieren** to dry-run the logic against your current entity states (nothing is actually sent to any device).
 5. Click **Deploy** to compile and push the flow as a real Home Assistant automation (or script, for a voice-command trigger).
 
+### Last real run
+
+**🕘 Letzter Lauf** reads the most recent trace from Home Assistant and marks it on the canvas: green = executed, orange = it stopped here (for example a condition was not met), faded = not executed. Click again to return to the normal view. Nothing is switched. Requires an administrator account.
+
+![Last real run](docs/last-run.png)
+
 ### Triggers ("Wenn")
 
 | Node | What it does | Key fields |
@@ -59,7 +71,7 @@ The card takes up the full available height and needs no further configuration �
 | ⏰ Time | Fires daily at a fixed time | time |
 | 📅 Time + weekday | Like Time, but only on selected weekdays | time, weekdays |
 | 🌅 Sun | Fires at sunrise/sunset (± offset in minutes) | event, offset |
-| 🔘 Button/remote | Fires on a button-press event entity (e.g. a Zigbee remote) | event entity, event type |
+| 🔘 Button/remote | Fires on a button-press event entity (e.g. a Zigbee remote) | event entity, event type (lists what that entity really sends) |
 | 📍 Zone enter/leave | Fires when a person enters/leaves a zone | person, zone, event |
 | 📆 Calendar event | Fires when a calendar event starts/ends (optionally filtered by title) | calendar, event, offset, title filter |
 | 🚀 Home Assistant start | Fires once when Home Assistant starts | – |
@@ -110,6 +122,7 @@ Click **⚙ Integrationen** to choose which of your installed integrations shoul
 | Shortcut | Effect |
 |---|---|
 | Ctrl/Cmd + Z | Undo |
+| Ctrl + mouse wheel | Zoom |
 | Ctrl/Cmd + C | Copy selected nodes |
 | Ctrl/Cmd + V | Paste |
 | Delete / Backspace | Delete selected nodes (canvas focused) |
@@ -131,7 +144,7 @@ FlowCraft itself needs nothing beyond installation — it only uses Home Assista
 | Set value | A matching helper (`input_number`, `input_text`, `input_select`, `input_boolean`) or a `number` entity — create helpers under Settings → Devices & Services → Helpers |
 | Alexa switch | Home Assistant connected to Alexa, most easily via **Home Assistant Cloud (Nabu Casa)**. FlowCraft creates the helper and exposes it to Alexa automatically on every deploy. |
 
-If the required integration/hardware is missing, the affected node simply shows no matching entities, or appears greyed out with a ⚠ in the palette.
+If the required integration/hardware is missing, the affected node is not shown in the palette at all. It appears by itself once a matching device is added. Settings the selected device does not support (brightness, cover actions) are hidden too.
 
 ### Troubleshooting
 

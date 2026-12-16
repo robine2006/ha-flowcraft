@@ -7,6 +7,8 @@ YAML-Kenntnisse.
 
 *[Read this in English](README.md)*
 
+![FlowCraft Editor](docs/editor.png)
+
 ---
 
 ## 1. Was ist FlowCraft?
@@ -54,6 +56,11 @@ den gerade ausgewählten Baustein.
 | **⚙ Integrationen** | Öffnet einen Filter: welche Integrationen bei der Geräteauswahl angeboten werden (siehe Abschnitt 6) |
 | **⧉ Kopieren / 📋 Einfügen** | Kopiert/fügt ausgewählte Bausteine ein (auch per Strg+C / Strg+V) |
 | **↶ Rückgängig** | Macht die letzte Änderung rückgängig (auch per Strg+Z) |
+| **🕘 Letzter Lauf** | Zeigt auf der Zeichenfläche, welchen Weg der Flow zuletzt wirklich genommen hat (siehe Abschnitt 2.5) |
+| **− / 100 % / +** | Ansicht verkleinern, zurück auf 100 %, vergrößern (auch Strg + Mausrad) |
+| **⛶ Alles** | Verkleinert so weit, dass der ganze Flow zu sehen ist |
+| **🧹 Aufraeumen** | Ordnet die Bausteine in sauberen Reihen an (mit „Rueckgaengig“ widerrufbar) |
+| **⬇ Export / ⬆ Import** | Sichert den Flow als JSON-Datei bzw. lädt ihn wieder |
 | Statuszeile | Zeigt Erfolgs- oder Fehlermeldungen an |
 | „vX.X.X“ | Die aktuelle Version der Karte |
 
@@ -67,6 +74,8 @@ In drei Gruppen sortiert:
 
 Ein Klick auf einen Baustein in der Palette legt ihn auf der Zeichenfläche ab.
 
+Die Palette zeigt nur Bausteine, die in deinem Home Assistant funktionieren. Ohne Rollladen gibt es z. B. keinen Rollladen-Baustein, ohne Companion App keine Push-Benachrichtigung, und der Alexa-Schalter braucht Home Assistant Cloud mit aktiviertem Alexa. Kommt ein passendes Gerät dazu, erscheint der Baustein von selbst.
+
 ### 2.3 Zeichenfläche (Canvas)
 
 - Bausteine lassen sich mit der Maus verschieben.
@@ -79,6 +88,7 @@ Ein Klick auf einen Baustein in der Palette legt ihn auf der Zeichenfläche ab.
 - Mehrere Bausteine gleichzeitig markieren: Rahmen aufziehen oder mit
   gedrückter Umschalttaste anklicken.
 - Eine Verbindung löschen: auf die Linie klicken.
+- Verbindungen weichen Bausteinen aus. Beim ausgewählten Baustein zeigen Lauflinien die Richtung (blau = hinein, gelb = hinaus).
 - Einen Baustein löschen: auswählen und Entf-/Rücktaste drücken, oder im
   Einstellungsfeld rechts auf das Löschen-Symbol klicken.
 
@@ -87,6 +97,22 @@ Ein Klick auf einen Baustein in der Palette legt ihn auf der Zeichenfläche ab.
 Sobald ein Baustein angeklickt wird, erscheinen hier seine Einstellungen
 (z. B. welcher Sensor, welcher Schwellenwert, welches Gerät). Pflichtfelder
 sind markiert; ohne sie lässt sich nicht deployen.
+
+### 2.5 Simulieren und „Letzter Lauf“
+
+**Simulieren:** Ist ein Baustein ausgewählt, wird nur der Strang abgespielt, zu dem er gehört (sein Auslöser und dieser Zweig). Ist ein Auslöser ausgewählt, laufen alle seine Zweige. Ohne Auswahl wird alles abgespielt.
+
+**Letzter Lauf:** zeigt das letzte echte Auslösen, ohne etwas zu schalten.
+
+![Letzter Lauf](docs/last-run.png)
+
+| Anzeige | Bedeutung |
+|---|---|
+| grüner Rand und grüne Linie | wurde durchlaufen |
+| oranger Rand | hier ging es nicht weiter (z. B. Bedingung nicht erfüllt) |
+| blass | wurde nicht ausgeführt |
+
+Im Bild hat der Bewegungsmelder ausgelöst, aber es war nicht dunkel genug. Ein zweiter Klick auf den Knopf zeigt wieder die normale Ansicht. Home Assistant hebt nur die letzten Läufe auf; direkt nach einem Neustart oder vor dem ersten Auslösen kann deshalb noch nichts vorhanden sein.
 
 ---
 
@@ -139,13 +165,13 @@ erkannt wird.
 | 📆 **Kalender-Ereignis** | Startet, wenn ein Kalendertermin beginnt/endet (optional nur bei bestimmtem Titel) | Kalender, Ereignis, Versatz, Titel-Filter |
 | 🚀 **Home Assistant startet** | Startet einmalig beim Start von Home Assistant | – |
 | 🧱 **Teilablauf (Start)** | Macht die angehängten Aktionen zu einem wiederverwendbaren Skript „Teilablauf: <Name>“, das jeder Flow per *Skript ausführen* aufrufen kann | Name |
-| 🔛 **Alexa-Schalter (An/Aus)** | Hat **zwei Ausgänge**: „Ein“ (oben) für die Einschalt-Aktionen, „Aus“ (unten) für die Ausschalt-Aktionen. Siehe Kasten unten. | Name für Alexa (z. B. „Morgenlicht“) |
+| 🔛 **Alexa-Schalter (An/Aus)** | Hat **zwei Ausgänge**: „Ein“ (oben) für die Einschalt-Aktionen, „Aus“ (unten) für die Ausschalt-Aktionen. Siehe Kasten unten. | Name für Alexa (z. B. „Leselampe“) |
 
 > Ein Flow kann auch **mehrere** Auslöser-Bausteine gleichzeitig enthalten –
 > jeder davon kann (unabhängig) denselben oder einen eigenen Ablauf
 > auslösen.
 
-> 🔛 **Alexa-Schalter (An/Aus):** Verbinde den Ausgang **„Ein“** mit den Aktionen fürs Einschalten und **„Aus“** mit denen fürs Ausschalten (wer nur eine Richtung braucht, lässt den anderen frei). Beim Klick auf „Deploy“ legt FlowCraft **automatisch** einen echten `input_boolean`-Helfer mit dem eingegebenen Namen an, gibt **nur diesen Helfer** für Alexa frei (Alexa behandelt ihn als normalen Schalter, daher funktioniert „Alexa, schalte **Morgenlicht an/aus**“ nativ, ohne „aktiviere“) und baut im Hintergrund zwei Skripte sowie eine kleine Hilfs-Automation, die beim Umschalten des Helfers das passende Skript ausführt. Löschst du den Baustein (oder den ganzen Flow), werden Helfer, Skripte, Hilfs-Automation und Alexa-Freigabe automatisch wieder entfernt – es bleiben keine verwaisten Einträge zurück. Taucht ein neuer Schalter nach ein paar Minuten ausnahmsweise nicht bei Alexa auf, hilft einmalig „**Alexa, entdecke Geräte neu**“.
+> 🔛 **Alexa-Schalter (An/Aus):** Verbinde den Ausgang **„Ein“** mit den Aktionen fürs Einschalten und **„Aus“** mit denen fürs Ausschalten (wer nur eine Richtung braucht, lässt den anderen frei). Beim Klick auf „Deploy“ legt FlowCraft **automatisch** einen echten `input_boolean`-Helfer mit dem eingegebenen Namen an, gibt **nur diesen Helfer** für Alexa frei (Alexa behandelt ihn als normalen Schalter, daher funktioniert „Alexa, schalte **Leselampe an/aus**“ nativ, ohne „aktiviere“) und baut im Hintergrund zwei Skripte sowie eine kleine Hilfs-Automation, die beim Umschalten des Helfers das passende Skript ausführt. Löschst du den Baustein (oder den ganzen Flow), werden Helfer, Skripte, Hilfs-Automation und Alexa-Freigabe automatisch wieder entfernt – es bleiben keine verwaisten Einträge zurück. Taucht ein neuer Schalter nach ein paar Minuten ausnahmsweise nicht bei Alexa auf, hilft einmalig „**Alexa, entdecke Geräte neu**“.
 
 ### 4.2 Bedingungen (Falls) – lässt den Ablauf nur unter bestimmten Umständen weiterlaufen
 
@@ -216,6 +242,7 @@ technisch ab** – sie blendet nur Einträge in den Dropdown-Listen aus/ein.
 | Kürzel | Wirkung |
 |---|---|
 | Strg/Cmd + Z | Rückgängig |
+| Strg + Mausrad | Vergrößern/verkleinern |
 | Strg/Cmd + C | Ausgewählte Bausteine kopieren |
 | Strg/Cmd + V | Einfügen |
 | Entf / Rücktaste | Ausgewählte Bausteine löschen (bei Fokus auf der Zeichenfläche) |
@@ -225,7 +252,7 @@ technisch ab** – sie blendet nur Einträge in den Dropdown-Listen aus/ein.
 ## 8. Was muss in Home Assistant zusätzlich installiert/eingerichtet sein?
 
 Die Karte selbst benötigt außer der Installation (siehe [README.md](README.md))
-**nichts zusätzlich** – sie nutzt nur Bordmittel von Home Assistant
+**nichts zusätzlich** (zum Deployen und für „Letzter Lauf“ brauchst du ein Administrator-Konto) – sie nutzt nur Bordmittel von Home Assistant
 (Automationen, Skripte, die Entity-Registry). Für **einzelne Bausteine**
 brauchst du aber die passende Integration/Hardware, sonst gibt es dafür
 einfach keine auswählbaren Entitäten:
@@ -244,8 +271,7 @@ einfach keine auswählbaren Entitäten:
 | **Alexa-Schalter (An/Aus)** | Home Assistant muss mit Alexa verbunden sein, am einfachsten über **Home Assistant Cloud (Nabu Casa)**. Den Schalter-Helfer legt FlowCraft selbst an und gibt ihn bei jedem Deploy automatisch für Alexa frei; er taucht danach normalerweise von selbst bei Alexa auf. Alternativ die manuelle **Alexa Smart Home Skill** (ohne Nabu Casa, technisch aufwendiger). |
 
 **Kurz gesagt:** Fehlt die passende Integration/Hardware für einen
-Baustein, taucht im Auswahlfeld einfach kein passender Eintrag auf, bzw.
-der Baustein erscheint in der Palette ausgegraut mit einem ⚠-Symbol.
+Baustein, wird er in der Palette gar nicht erst angezeigt.
 
 ---
 
@@ -257,6 +283,7 @@ der Baustein erscheint in der Palette ausgegraut mit einem ⚠-Symbol.
 | „Schleife im Flow bei …“ | Verbindungen bilden einen Kreis (A → B → A) | Verbindung entfernen, die den Kreis schließt |
 | „… veraltete(r) Node(s) mit unbekanntem Typ entfernt“ | Ein früher genutzter Bausteintyp wurde inzwischen aus der Karte entfernt | Betroffenen Teil des Flows neu aufbauen |
 | „Deploy fehlgeschlagen: …“ | Home Assistant hat die Automation/das Skript abgelehnt (meist ungültige Entität) | Fehlermeldung lesen, betroffenes Feld prüfen |
+| „Fuer diesen Flow ist noch kein Lauf gespeichert“ | Der Flow wurde noch nicht ausgelöst oder Home Assistant hat den Lauf nicht mehr | Flow einmal auslösen und erneut klicken |
 | „Bitte zuerst Deploy klicken …“ (bei „Test“) | Der Flow wurde noch nicht deployt | Erst „Deploy“, dann „Test“ |
 
 ---
@@ -264,12 +291,12 @@ der Baustein erscheint in der Palette ausgegraut mit einem ⚠-Symbol.
 ## Installation
 
 Siehe [README.md](README.md#installation) (HACS oder manuell) – kurz
-zusammengefasst: über HACS als Custom Repository (Kategorie „Lovelace“)
+zusammengefasst: über HACS als benutzerdefiniertes Repository (Typ „Dashboard“)
 hinzufügen, dann die Karte `custom:flowcraft-editor` auf einem Dashboard
 einbinden.
 
 ---
 
-*Diese Anleitung bezieht sich auf FlowCraft Version 0.9.57. Bei neuen
+*Diese Anleitung bezieht sich auf FlowCraft Version 0.9.61. Bei neuen
 Versionen mit neuen Bausteinen oder Funktionen wird sie entsprechend
 aktualisiert. Änderungen siehe [CHANGELOG.md](CHANGELOG.md).*

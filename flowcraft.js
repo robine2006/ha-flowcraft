@@ -1,7 +1,7 @@
 // ============================================================
 // FlowCraft - a Node-RED-style visual flow editor for Home Assistant
 // https://github.com/robine2006/ha-flowcraft
-// Version: 0.9.57
+// Version: 0.9.61 (2026-12-16 07:50 UTC) - last real run, zoom, tidy up, simulate the selected strand only
 // License: MIT (see LICENSE)
 // Full changelog: see CHANGELOG.md
 // ============================================================
@@ -34,7 +34,8 @@ const offs = (m) => {
 const hm = (s) => (s && /^\d{1,2}:\d{2}/.test(s) ? s.slice(0, 5).padStart(5, '0') + ':00' : undefined);
 const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== ''));
 const DAYS = [['mon', 'Mo'], ['tue', 'Di'], ['wed', 'Mi'], ['thu', 'Do'], ['fri', 'Fr'], ['sat', 'Sa'], ['sun', 'So']];
-const VERSION = '0.9.57';
+const VERSION = '0.9.61';
+const EV_LABELS = { initial_press: 'Erster Druck', short_release: 'Kurz gedrückt', long_press: 'Lang gedrückt (Anfang)', long_release: 'Lang gedrückt (Ende)', press_short: 'Kurz gedrückt', press_long: 'Lang gedrückt (Anfang)', press_cont: 'Lang gedrückt (wiederholt)', press_long_release: 'Lang gedrückt (Ende)' };
 const DEFAULT_PLATFORMS = ['matter', 'homematicip_local'];
 const PLATFORMS_KEY = 'flowcraft_platforms';
 const VERSION_ENTITY = 'input_text.flowcraft_version';
@@ -141,11 +142,10 @@ const T = {
     cat: 'trigger', label: 'Taste / Fernbedienung', icon: '🔘', color: '#2e7d32',
     fields: [
       { k: 'entity', l: 'Taste (event-Entität)', t: 'entity', d: ['event'], filterInt: true, r: 1 },
-      { k: 'event_type', l: 'Ereignis (leer = beliebig)', t: 'select', o: [['', 'Beliebig'], ['initial_press', 'Erster Druck'], ['short_release', 'Kurz gedrückt'], ['long_press', 'Lang gedrückt (Anfang)'], ['long_release', 'Lang gedrückt (Ende)']], v: '' },
+      { k: 'event_type', l: 'Ereignis (leer = beliebig)', t: 'select', evFrom: 'entity', o: [['', 'Beliebig'], ['initial_press', 'Erster Druck'], ['short_release', 'Kurz gedrückt'], ['long_press', 'Lang gedrückt (Anfang)'], ['long_release', 'Lang gedrückt (Ende)']], v: '' },
     ],
     sub: (c, L) => {
-      const evLabels = { initial_press: 'Erster Druck', short_release: 'Kurz', long_press: 'Lang (Anfang)', long_release: 'Lang (Ende)' };
-      return [L(c.entity), c.event_type ? (evLabels[c.event_type] || c.event_type) : ''];
+      return [L(c.entity), c.event_type ? (EV_LABELS[c.event_type] || c.event_type) : ''];
     },
     trig: (c) => (c.event_type
       ? { trigger: 'event.received', target: { entity_id: c.entity }, options: { event_type: [c.event_type] } }
@@ -190,7 +190,7 @@ const T = {
     cat: 'trigger', label: 'Alexa-Schalter (An/Aus)', icon: '🔛', color: '#2e7d32',
     asSwitch: true, twoOut: true, outLabels: ['Ein', 'Aus'],
     fields: [
-      { k: 'name', l: 'Name fuer Alexa (z.B. "Morgenlicht") - "Alexa, schalte <Name> an/aus" funktioniert direkt, ohne "aktiviere"', t: 'text', r: 1 },
+      { k: 'name', l: 'Name fuer Alexa (z.B. "Leselampe") - "Alexa, schalte <Name> an/aus" funktioniert direkt, ohne "aktiviere"', t: 'text', r: 1 },
     ],
     sub: (c) => c.name || '',
   },
@@ -652,6 +652,76 @@ const subFlat = (t, c, L) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const STORE_KEY = 'flowcraft_flows';
+// Linienfuehrung: Standardkurve, nur wenn sie einen Baustein kreuzt eckiger Weg aussen herum
+const curve = (x1, y1, x2, y2) => `M${x1},${y1} C${x1 + 70},${y1} ${x2 - 70},${y2} ${x2},${y2}`;
+const curveFree = (x1, y1, x2, y2, R) => {
+  for (let i = 1; i < 40; i++) {
+    const t = i / 40, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+    const x = a * x1 + b * (x1 + 70) + c * (x2 - 70) + d * x2, y = (a + b) * y1 + (c + d) * y2;
+    if (R.some((r) => x > r[0] + 1 && x < r[2] - 1 && y > r[1] + 1 && y < r[3] - 1)) return false;
+  }
+  return true;
+};
+const wirePath = (x1, y1, x2, y2, R, used, key) => {
+  if (curveFree(x1, y1, x2, y2, R)) return curve(x1, y1, x2, y2);
+  const uniq = (l) => Array.from(new Set(l)).sort((a, b) => a - b);
+  const sx = x1 + 12, gx = x2 - 12;
+  const X = uniq([sx, gx].concat(...R.map((r) => [r[0] - 22, r[0] - 12, r[2] + 12, r[2] + 22])));
+  const Y = uniq([y1, y2].concat(...R.map((r) => [r[1] - 22, r[1] - 12, r[3] + 12, r[3] + 22])));
+  const hit = (ax, ay, bx, by) => R.some((r) => Math.max(ax, bx) > r[0] - 7 && Math.min(ax, bx) < r[2] + 7 && Math.max(ay, by) > r[1] - 7 && Math.min(ay, by) < r[3] + 7);
+  // Strecken, die schon eine andere Linie belegt, werden gemieden
+  const shared = (h, c, a, b) => used.reduce((s, u) => (u[0] === h && Math.abs(u[1] - c) < 7 && u[4][0] !== key[0] && u[4][1] !== key[1] ? s + Math.max(0, Math.min(u[3], Math.max(a, b)) - Math.max(u[2], Math.min(a, b))) : s), 0);
+  const D = [[1, 0], [0, 1], [-1, 0], [0, -1]], heap = [], best = new Map();
+  const push = (s) => {
+    let i = heap.push(s) - 1;
+    for (let p; i && heap[(p = (i - 1) >> 1)].f > s.f; i = p) heap[i] = heap[p];
+    heap[i] = s;
+  };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      let i = 0;
+      for (let c; (c = 2 * i + 1) < heap.length; i = c) {
+        if (c + 1 < heap.length && heap[c + 1].f < heap[c].f) c++;
+        if (heap[c].f >= last.f) break;
+        heap[i] = heap[c];
+      }
+      heap[i] = last;
+    }
+    return top;
+  };
+  push({ i: X.indexOf(sx), j: Y.indexOf(y1), d: 0, g: 0, f: 0 });
+  while (heap.length) {
+    const s = pop(), x = X[s.i], y = Y[s.j];
+    if (s.end) {
+      const P = [[x2, y2]];
+      for (let q = s; q; q = q.p) P.unshift([X[q.i], Y[q.j]]);
+      P.unshift([x1, y1]);
+      const K = P.filter((p, n) => !n || n === P.length - 1 || !((P[n - 1][0] === p[0] && P[n + 1][0] === p[0]) || (P[n - 1][1] === p[1] && P[n + 1][1] === p[1])));
+      let d = `M${x1},${y1}`;
+      for (let n = 1; n < K.length; n++) {
+        const [ax, ay] = K[n - 1], [bx, by] = K[n], h = ay === by ? 1 : 0;
+        used.push([h, h ? ay : ax, Math.min(h ? ax : ay, h ? bx : by), Math.max(h ? ax : ay, h ? bx : by), key]);
+        if (n === K.length - 1) { d += ` L${bx},${by}`; break; }
+        const [cx, cy] = K[n + 1], r = Math.min(10, Math.hypot(bx - ax, by - ay) / 2, Math.hypot(cx - bx, cy - by) / 2);
+        d += ` L${bx - Math.sign(bx - ax) * r},${by - Math.sign(by - ay) * r} Q${bx},${by} ${bx + Math.sign(cx - bx) * r},${by + Math.sign(cy - by) * r}`;
+      }
+      return d;
+    }
+    if (x === gx && y === y2) push({ i: s.i, j: s.j, d: s.d, p: s.p, g: s.g, f: s.g + (s.d ? 30 : 0), end: 1 });
+    D.forEach(([dx, dy], d) => {
+      const i = s.i + dx, j = s.j + dy;
+      if ((d + 2) % 4 === s.d || i < 0 || j < 0 || i >= X.length || j >= Y.length || hit(x, y, X[i], Y[j])) return;
+      const len = Math.abs(X[i] - x) + Math.abs(Y[j] - y);
+      const g = s.g + len + (d !== s.d ? 30 : 0) + (dy ? shared(0, x, y, Y[j]) : shared(1, y, x, X[i]));
+      const k = (i * Y.length + j) * 4 + d;
+      if (best.has(k) && best.get(k) <= g) return;
+      best.set(k, g);
+      push({ i, j, d, g, f: g + Math.abs(X[i] - gx) + Math.abs(Y[j] - y2), p: s });
+    });
+  }
+  return curve(x1, y1, x2, y2);
+};
 const sampleFlow = () => ({
   id: 'f' + Date.now().toString(36), name: 'Beispiel: Licht bei Bewegung', enabled: false, seq: 5,
   nodes: [
@@ -699,6 +769,9 @@ const CSS = `
 @keyframes fe-pulse{0%,100%{r:6}50%{r:10}}
 .fe .wire.active{stroke:#ffca28;stroke-width:4;stroke-dasharray:8 6;animation:fe-flow .5s linear infinite}
 @keyframes fe-flow{to{stroke-dashoffset:-14}}
+.fe .wire.in,.fe .wire.out{stroke-width:4;stroke-dasharray:9 7;animation:fe-route .6s linear infinite}
+.fe .wire.in{stroke:#4fc3f7}.fe .wire.out{stroke:#ffca28}
+@keyframes fe-route{to{stroke-dashoffset:-16}}
 .fe .plab{fill:#fff;font-size:10px}
 .fe .node.miss .body{stroke:#ff1744;stroke-width:3;stroke-dasharray:6 3}
 .fe .wm{font-size:14px}
@@ -712,6 +785,158 @@ const CSS = `
 .fe-modal .cnt{opacity:.6;font-size:.85em}
 .fe-modal .modbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 `;
+const ZOOM_KEY = 'flowcraft_zoom';
+
+// ---------- Letzter Lauf ----------
+// Flow neu uebersetzen und jeden Schritt mit seiner Baustein-ID markieren
+const compileTagged = (flow) => {
+  const saved = [];
+  const tag = (o, id) => (Array.isArray(o) ? o.map((x) => tag(x, id)) : o && typeof o === 'object' ? { ...o, _n: id } : o);
+  Object.values(T).forEach((t) => ['act', 'cond'].forEach((key) => {
+    const fn = t[key]; if (!fn) return;
+    saved.push([t, key, fn]);
+    t[key] = (c) => tag(fn(c), c.__n);
+  }));
+  try {
+    const copy = JSON.parse(JSON.stringify(flow));
+    copy.nodes.forEach((n) => { n.cfg = { ...(n.cfg || {}), __n: n.id }; });
+    return compileFlow(copy);
+  } finally { saved.forEach(([t, key, fn]) => { t[key] = fn; }); }
+};
+const stepPaths = (list, path, out) => {
+  const ids = (x, p) => {
+    if (!x || typeof x !== 'object') return;
+    if (x._n) out.push([p, x._n]);
+    Object.values(x).forEach((v) => ids(v, p));
+  };
+  (list || []).forEach((s, i) => {
+    const p = `${path}/${i}`;
+    if (s._n) out.push([p, s._n]);
+    if (s.if) { ids(s.if, p); stepPaths(s.then, p + '/then', out); stepPaths(s.else, p + '/else', out); }
+    if (s.choose) s.choose.forEach((ch, j) => stepPaths(ch.sequence, `${p}/choose/${j}/sequence`, out));
+    if (s.parallel) s.parallel.forEach((b, j) => stepPaths(b.sequence, `${p}/parallel/${j}/sequence`, out));
+    if (s.repeat) stepPaths(s.repeat.sequence, p + '/repeat/sequence', out);
+  });
+  return out;
+};
+// besuchte Bausteine: Ausloeser, markierte Schritte und alles dazwischen
+const visitedNodes = (flow, trigger, hit) => {
+  const seen = new Set(hit);
+  if (trigger) seen.add(trigger);
+  const todo = [...hit];
+  const fromTrigger = new Set(trigger ? [trigger] : []);
+  for (let grew = true; grew;) { grew = false; flow.wires.forEach((w) => { if (fromTrigger.has(w.from) && !fromTrigger.has(w.to)) { fromTrigger.add(w.to); grew = true; } }); }
+  while (todo.length) {
+    const id = todo.pop();
+    flow.wires.forEach((w) => { if (w.to === id && !seen.has(w.from) && fromTrigger.has(w.from)) { seen.add(w.from); todo.push(w.from); } });
+  }
+  return seen;
+};
+const loadRun = async (ed) => {
+  const f = ed._flow, res = compileTagged(f), src = [];
+  if (res.automation) src.push({ domain: 'automation', item: res.automation.id, root: 'action', list: res.automation.actions });
+  res.switches.forEach((s) => [s.onScript, s.offScript].forEach((x) => src.push({ domain: 'script', item: x.id, root: 'sequence', list: x.cfg.sequence, trig: s.nodeId })));
+  res.subs.forEach((x) => src.push({ domain: 'script', item: x.id, root: 'sequence', list: x.cfg.sequence, trig: x.nodeId }));
+  const runs = [];
+  for (const s of src) {
+    const l = await ed._hass.callWS({ type: 'trace/list', domain: s.domain, item_id: s.item });
+    (l || []).forEach((r) => runs.push({ s, r, at: Date.parse(r.timestamp.start) }));
+  }
+  if (!runs.length) return null;
+  runs.sort((a, b) => b.at - a.at);
+  const read = async (x) => {
+    const d = await ed._hass.callWS({ type: 'trace/get', domain: x.s.domain, item_id: x.s.item, run_id: x.r.run_id });
+    const trace = d.trace || {};
+    const key = Object.keys(trace).find((k) => k.startsWith('trigger')); // trigger/0, trigger/5, ...
+    const tv = (((trace[key] || [])[0] || {}).changed_variables || {}).trigger;
+    const trigger = x.s.trig || (tv && tv.id && String(tv.id).replace(/_(start|end)$/, ''));
+    const hit = stepPaths(x.s.list, x.s.root, []).filter(([p]) => trace[p]).map(([, id]) => id);
+    return { at: x.at, trigger, hit, error: d.error };
+  };
+  // mehrere Ausloeser zur selben Zeit: Laeufe ohne einen Baustein (z.B. anderer Termin-Titel) ueberspringen
+  let main = null, newest = null;
+  const done = new Map();
+  for (const x of runs.slice(0, 15)) {
+    const y = await read(x); done.set(x, y); newest = newest || y;
+    if (y.hit.length) { main = y; break; }
+  }
+  let group = [newest];
+  if (main) {
+    group = [];
+    for (const x of runs.filter((r) => Math.abs(r.at - main.at) < 5000)) {
+      const y = done.get(x) || await read(x);
+      if (y.hit.length) group.push(y);
+    }
+  }
+  const seen = new Set();
+  group.forEach((y) => visitedNodes(f, y.trigger, y.hit).forEach((id) => seen.add(id)));
+  const bad = group.find((y) => y.error);
+  return { flow: f.id, at: new Date((main || newest).at), seen, error: bad && bad.error };
+};
+
+// ---------- Aufraeumen ----------
+const arrange = (ed) => {
+  const f = ed._flow; if (!f || !f.nodes.length) return;
+  ed._snapshot();
+  const depth = new Map(f.nodes.map((n) => [n.id, 0]));
+  for (let i = 0; i < f.nodes.length; i++) f.wires.forEach((w) => { if (depth.has(w.from) && depth.has(w.to)) depth.set(w.to, Math.max(depth.get(w.to), Math.min(f.nodes.length - 1, depth.get(w.from) + 1))); });
+  const cols = [];
+  f.nodes.forEach((n) => (cols[depth.get(n.id)] = cols[depth.get(n.id)] || []).push(n));
+  const byId = new Map(f.nodes.map((n) => [n.id, n]));
+  cols.filter(Boolean).forEach((col, x) => {
+    const want = new Map(col.map((n) => {
+      const ins = f.wires.filter((w) => w.to === n.id && byId.has(w.from));
+      const y = ins.length ? ins.reduce((a, w) => a + ed._outPos(byId.get(w.from), w.out || 0)[1], 0) / ins.length - nh(n) / 2 : (x === 0 && T[n.type] && T[n.type].cat === 'trigger' ? n.y : 1e6 + n.y);
+      return [n.id, y];
+    }));
+    col.sort((a, b) => want.get(a.id) - want.get(b.id));
+    let free = 40;
+    col.forEach((n) => {
+      const w = want.get(n.id);
+      n.x = 40 + x * (NW + 80);
+      n.y = x === 0 || w >= 1e6 ? free : Math.max(free, Math.round(w / 10) * 10);
+      free = Math.ceil((n.y + nh(n) + 30) / 10) * 10;
+    });
+  });
+  ed._save(); ed._render();
+};
+
+// ---------- Zoom ----------
+const size = (ed) => {
+  const f = ed._flow;
+  return (f ? f.nodes : []).reduce((a, n) => [Math.max(a[0], n.x + NW), Math.max(a[1], n.y + nh(n))], [0, 0]);
+};
+const applyZoom = (ed) => {
+  const svg = ed._el.svg, z = ed._z || 1, [mx, my] = size(ed);
+  const w = Math.max(2400, mx + 300), h = Math.max(1400, my + 300);
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('width', w * z);
+  svg.setAttribute('height', h * z);
+  const lab = ed.querySelector('#bZoom'); if (lab) lab.textContent = Math.round(z * 100) + '%';
+};
+const setZoom = (ed, z) => {
+  ed._z = Math.max(0.25, Math.min(1.5, Math.round(z * 100) / 100));
+  try { localStorage.setItem(ZOOM_KEY, ed._z); } catch (e) { /* ignore */ }
+  applyZoom(ed);
+};
+
+const paint = (ed) => {
+  const run = ed._run, f = ed._flow, svg = ed._el.svg;
+  if (!run || !f || run.flow !== f.id) return;
+  svg.querySelectorAll('g.node').forEach((g) => {
+    const id = g.getAttribute('data-id'), r = g.querySelector('rect.body');
+    if (!run.seen.has(id)) { g.style.opacity = '.35'; return; }
+    const stopped = f.wires.some((w) => w.from === id) && !f.wires.some((w) => w.from === id && run.seen.has(w.to));
+    Object.assign(r.style, { stroke: stopped ? '#ff9800' : '#00e676', strokeWidth: '5' });
+  });
+  svg.querySelectorAll('path.wire').forEach((p) => {
+    const w = f.wires[Number(p.getAttribute('data-wire'))]; if (!w) return;
+    if (run.seen.has(w.from) && run.seen.has(w.to)) Object.assign(p.style, { stroke: '#00e676', strokeWidth: '5' });
+    else p.style.opacity = '.2';
+  });
+};
+
+
 class FlowCraftEditor extends HTMLElement {
   constructor() {
     super();
@@ -733,7 +958,7 @@ class FlowCraftEditor extends HTMLElement {
     const first = !this._hass;
     const prev = this._hass;
     this._hass = h;
-    if (first) { this._build(); this._load(); this._loadIntegrationsData(); this._subscribeRegistry(); }
+    if (first) { this._build(); this._load(); this._loadIntegrationsData(); this._subscribeRegistry(); this._loadCloud(); }
     else {
       const f = this._flow;
       if (f) {
@@ -746,6 +971,7 @@ class FlowCraftEditor extends HTMLElement {
       }
     }
     this._checkVersion();
+    if (this._el && !first && Date.now() - (this._palAt || 0) > 5000) { this._palAt = Date.now(); if (this._availSig() !== this._paletteSig) this._renderPalette(); }
     if (this._el && Date.now() - (this._infoAt || 0) > 5000) this._updInfo();
   }
   get _flow() { return this._flows.find((f) => f.id === this._cur); }
@@ -830,6 +1056,12 @@ class FlowCraftEditor extends HTMLElement {
         <button id="bSim" title="Prueft alle Bedingungen dieses Flows mit den aktuellen Werten und zeigt Schritt fuer Schritt, was passieren wuerde - OHNE Geraete tatsaechlich zu schalten">🔍 Simulieren</button>
         <button id="bPrev">Vorschau</button>
         <button id="bDel">Flow loeschen</button>
+        <button id="bRun" title="Zeigt, welchen Weg der Flow zuletzt genommen hat (gruen = durchlaufen, orange = hier war Schluss)">🕘 Letzter Lauf</button>
+        <button id="bOut" title="Verkleinern (auch Strg + Mausrad)">−</button>
+        <button id="bZoom" title="Zurueck auf 100 %">100%</button>
+        <button id="bIn" title="Vergroessern (auch Strg + Mausrad)">+</button>
+        <button id="bFit" title="Ganzen Flow anzeigen">⛶ Alles</button>
+        <button id="bArr" title="Bausteine in sauberen Reihen anordnen (mit Rueckgaengig widerrufbar)">🧹 Aufraeumen</button>
         <button id="bInt" title="Welche Integrationen bei der Geraeteauswahl beruecksichtigt werden">⚙ Integrationen</button>
         <button id="bCopy" title="Ausgewaehlte Nodes kopieren (Strg+C)">⧉ Kopieren</button>
         <button id="bPaste" title="Einfuegen (Strg+V)">📋 Einfuegen</button>
@@ -859,6 +1091,19 @@ class FlowCraftEditor extends HTMLElement {
     q('bCopy').onclick = () => this._copy();
     q('bPaste').onclick = () => this._paste();
     q('bUndo').onclick = () => this._undo();
+    q('bRun').onclick = () => this._toggleRun();
+    try { this._z = Number(localStorage.getItem(ZOOM_KEY)) || 1; } catch (e) { this._z = 1; }
+    q('bOut').onclick = () => setZoom(this, (this._z || 1) - 0.1);
+    q('bZoom').onclick = () => setZoom(this, 1);
+    q('bIn').onclick = () => setZoom(this, (this._z || 1) + 0.1);
+    q('bFit').onclick = () => {
+      const cv = this._el.cv, [mx, my] = size(this);
+      if (!mx) return;
+      setZoom(this, Math.min(1, cv.clientWidth / (mx + 30), cv.clientHeight / (my + 30)));
+      cv.scrollLeft = 0; cv.scrollTop = 0;
+    };
+    q('bArr').onclick = () => arrange(this);
+    q('cv').addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); setZoom(this, (this._z || 1) * (e.deltaY < 0 ? 1.1 : 0.9)); }, { passive: false });
     q('bExp').onclick = () => this._export();
     q('bImp').onclick = () => q('fImp').click();
     q('fImp').onchange = (e) => { const file = e.target.files && e.target.files[0]; e.target.value = ''; if (file) this._import(file); };
@@ -990,24 +1235,54 @@ class FlowCraftEditor extends HTMLElement {
     if (!this._registry || !this._selectedPlatforms) { this._allowedIds = null; return; }
     this._allowedIds = new Set(this._registry.filter((e) => this._selectedPlatforms.has(e.platform)).map((e) => e.entity_id));
   }
+  _notifyServices() {
+    const all = (this._hass.services && this._hass.services.notify) ? Object.keys(this._hass.services.notify) : [];
+    return all.filter((x) => x !== 'notify' && x !== 'persistent_notification' && x !== 'send_message').sort();
+  }
   _typeAvailable(type) {
     const t = T[type];
     if (!t || !Array.isArray(t.fields)) return true;
+    if (t.asSwitch && !this._alexa) return false; // braucht Home Assistant Cloud mit aktiviertem Alexa
     for (const f of t.fields) {
-      if (f.t !== 'entity' || !f.r) continue;
-      if (!f.d || !f.d.length) continue;
-      if (!domainHasEntity(this._hass, f.d, f.dc)) return false;
+      if (!f.r) continue;
+      if (f.t === 'notify_service' && !this._notifyServices().length) return false;
+      if (f.t !== 'entity' && f.t !== 'entities') continue;
+      if (f.d && f.d.length && !domainHasEntity(this._hass, f.d, f.dc)) return false;
     }
     return true;
   }
+  _availSig() { return Object.keys(T).filter((k) => this._typeAvailable(k)).join(); }
+  async _loadCloud() {
+    let ok = false;
+    try { const r = await this._hass.callWS({ type: 'cloud/status' }); ok = !!(r && r.logged_in && r.prefs && r.prefs.alexa_enabled); } catch (e) {}
+    this._alexa = ok;
+    if (this._el) this._renderPalette();
+  }
+  // Einstellungen ausblenden, die das gewaehlte Geraet nicht kann
+  _fieldVisible(fl, c) {
+    const ids = [].concat(c.entity || [], c.entities || []);
+    if (fl.k === 'brightness') return ids.some((id) => dom(id) === 'light');
+    if (fl.k === 'position') return ids.some((id) => this._supports(id, 4));
+    return true;
+  }
+  _supports(id, bit) {
+    const x = this._hass.states[id];
+    return !!(x && ((x.attributes || {}).supported_features & bit));
+  }
+  _fieldOptions(fl, c, v) {
+    if (fl.evFrom) return this._evOptions(c[fl.evFrom], v, fl.o);
+    if (fl.k !== 'op' || dom(c.entity) !== 'cover') return fl.o;
+    const need = { open_cover: 1, close_cover: 2, set_cover_position: 4, stop_cover: 8 };
+    if (!this._hass.states[c.entity]) return fl.o;
+    return fl.o.filter(([val]) => !need[val] || val === v || this._supports(c.entity, need[val]));
+  }
   _renderPalette() {
     const groups = { trigger: 'Ausloeser (Wenn)', cond: 'Bedingung (Falls)', action: 'Aktion (Dann)' };
-    this._el.pal.innerHTML = Object.entries(groups).map(([cat, title]) => `<h4>${title}</h4>` +
-      Object.entries(T).filter(([, t]) => t.cat === cat).map(([k, t]) => {
-        const avail = this._typeAvailable(k);
-        const attrs = avail ? '' : ' disabled title="Keine passende Integration/Entitaet fuer diesen Baustein in Home Assistant gefunden"';
-        return `<button data-add="${k}" style="border-left-color:${t.color}"${attrs}>${t.icon} ${esc(t.label)}${avail ? '' : ' ⚠'}</button>`;
-      }).join('')).join('');
+    this._paletteSig = this._availSig();
+    this._el.pal.innerHTML = Object.entries(groups).map(([cat, title]) => {
+      const list = Object.entries(T).filter(([k, t]) => t.cat === cat && this._typeAvailable(k));
+      return list.length ? `<h4>${title}</h4>` + list.map(([k, t]) => `<button data-add="${k}" style="border-left-color:${t.color}">${t.icon} ${esc(t.label)}</button>`).join('') : '';
+    }).join('');
   }
   _openIntegrationsDialog() {
     const sel = this._selectedPlatforms || new Set();
@@ -1152,13 +1427,17 @@ class FlowCraftEditor extends HTMLElement {
     const f = this._flow; if (!f) { this._el.svg.innerHTML = ''; return; }
     const byId = Object.fromEntries(f.nodes.map((n) => [n.id, n]));
     let h = '<defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#9e9e9e" opacity=".5"/></pattern></defs><rect width="100%" height="100%" fill="url(#g)"/>';
-    const curve = (x1, y1, x2, y2) => `M${x1},${y1} C${x1 + 70},${y1} ${x2 - 70},${y2} ${x2},${y2}`;
+    const boxes = f.nodes.filter((n) => T[n.type]).map((n) => [n.x, n.y, n.x + NW, n.y + nh(n)]), used = [];
+    let top = ''; // Linien des ausgewaehlten Bausteins liegen obenauf
     f.wires.forEach((w, i) => {
       const a = byId[w.from], b = byId[w.to]; if (!a || !b) return;
       const [x1, y1] = this._outPos(a, w.out || 0);
       const activeWire = this._activeNodeId && w.to === this._activeNodeId && w.from === this._activePrevId;
-      h += `<path class="wire${activeWire ? ' active' : ''}" data-wire="${i}" d="${curve(x1, y1, b.x, b.y + nh(b) / 2)}"><title>Klicken zum Loeschen</title></path>`;
+      const flow = activeWire ? ' active' : this._selSet.has(w.to) ? ' in' : this._selSet.has(w.from) ? ' out' : '';
+      const p = `<path class="wire${flow}" data-wire="${i}" d="${wirePath(x1, y1, b.x, b.y + nh(b) / 2, boxes, used, [w.from + ':' + (w.out || 0), w.to])}"><title>Klicken zum Loeschen</title></path>`;
+      if (flow) top += p; else h += p;
     });
+    h += top;
     if (this._conn) { const a = byId[this._conn.from]; const [x1, y1] = this._outPos(a, this._conn.out); h += `<path d="${curve(x1, y1, this._conn.x, this._conn.y)}" fill="none" stroke="#ff9800" stroke-width="3" stroke-dasharray="6"/>`; }
     for (const n of f.nodes) {
       const t = T[n.type]; if (!t) continue;
@@ -1199,9 +1478,10 @@ class FlowCraftEditor extends HTMLElement {
       h += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="rgba(33,150,243,.15)" stroke="#2196f3" stroke-dasharray="4"/>`;
     }
     this._el.svg.innerHTML = h;
+    applyZoom(this); paint(this);
     this._updInfo();
   }
-  _pt(e) { const r = this._el.cv.getBoundingClientRect(); return [e.clientX - r.left + this._el.cv.scrollLeft, e.clientY - r.top + this._el.cv.scrollTop]; }
+  _pt(e) { const r = this._el.cv.getBoundingClientRect(), z = this._z || 1; return [(e.clientX - r.left + this._el.cv.scrollLeft) / z, (e.clientY - r.top + this._el.cv.scrollTop) / z]; }
   _down(e) {
     const f = this._flow; if (!f) return;
     const out = e.target.closest('[data-out]'), wire = e.target.closest('[data-wire]'), node = e.target.closest('.node');
@@ -1272,7 +1552,8 @@ class FlowCraftEditor extends HTMLElement {
     const cv = this._el.cv, cfg = {};
     T[type].fields.forEach((fl) => { if (fl.v !== undefined) cfg[fl.k] = fl.v; });
     const off = (f.nodes.length % 8) * 20;
-    const n = { id: 'n' + f.seq, type, x: Math.round((cv.scrollLeft + 60 + off) / 10) * 10, y: Math.round((cv.scrollTop + 60 + off) / 10) * 10, cfg };
+    const z = this._z || 1;
+    const n = { id: 'n' + f.seq, type, x: Math.round((cv.scrollLeft / z + 60 + off) / 10) * 10, y: Math.round((cv.scrollTop / z + 60 + off) / 10) * 10, cfg };
     f.nodes.push(n); this._sel = n.id; this._selSet = new Set([n.id]); this._save(); this._render(); this._renderIns();
   }
   _removeNode(id) {
@@ -1312,6 +1593,7 @@ class FlowCraftEditor extends HTMLElement {
     const t = T[n.type], c = n.cfg || (n.cfg = {});
     let h = `<h3>${t.icon} ${esc(t.label)}</h3>`;
     t.fields.forEach((fl) => {
+      if (!this._fieldVisible(fl, c)) return;
       const v = c[fl.k] ?? fl.v ?? (fl.t === 'entities' ? [] : '');
       let labelText = fl.l;
       if (fl.unitFrom) {
@@ -1320,7 +1602,7 @@ class FlowCraftEditor extends HTMLElement {
       }
       h += `<label>${esc(labelText)}${fl.r ? ' *' : ''}</label>`;
       if (fl.hint) h += `<div class="hint" style="margin:-2px 0 4px">${esc(fl.hint)}</div>`;
-      if (fl.t === 'select') h += `<select data-k="${fl.k}">${fl.o.map(([val, lab]) => `<option value="${esc(val)}"${String(v) === val ? ' selected' : ''}>${esc(lab)}</option>`).join('')}</select>`;
+      if (fl.t === 'select') h += `<select data-k="${fl.k}">${this._fieldOptions(fl, c, v).map(([val, lab]) => `<option value="${esc(val)}"${String(v) === val ? ' selected' : ''}>${esc(lab)}</option>`).join('')}</select>`;
       else if (fl.t === 'days') h += `<div class="days">${DAYS.map(([d, l]) => `<label><input type="checkbox" data-day="${d}"${(c.days || fl.v).includes(d) ? ' checked' : ''}> ${l}</label>`).join('')}</div>`;
       else if (fl.t === 'entity' || fl.t === 'entities') {
         const multi = fl.t === 'entities', vv = multi ? '' : v;
@@ -1371,8 +1653,7 @@ class FlowCraftEditor extends HTMLElement {
         } else h += `<select data-k="${fl.k}"><option value="">- waehlen -</option>${optionsHtml}</select>${note}<div class="hint" data-hint="${fl.k}">${this._hintFor(v)}</div>`;
       }
       else if (fl.t === 'notify_service') {
-        const all = (this._hass.services && this._hass.services.notify) ? Object.keys(this._hass.services.notify) : [];
-        const svcs = all.filter((s) => s !== 'notify' && s !== 'persistent_notification' && s !== 'send_message').sort();
+        const svcs = this._notifyServices();
         const note = svcs.length ? '' : '<div class="hint">Keine Push-Dienste gefunden. In HA unter Mobile App / Companion App einrichten.</div>';
         const optionsHtml = svcs.map((s) => `<option value="${esc(s)}"${s === v ? ' selected' : ''}>${esc(s)}</option>`).join('');
         h += `<select data-k="${fl.k}"><option value="">- waehlen -</option>${optionsHtml}</select>${note}`;
@@ -1382,6 +1663,25 @@ class FlowCraftEditor extends HTMLElement {
     h += '<br><br><button id="delNode">Node loeschen</button>';
     this._el.ins.innerHTML = h;
     t.fields.forEach((fl) => { if (fl.v !== undefined && c[fl.k] === undefined) c[fl.k] = fl.v; });
+  }
+  _evTypes(id) {
+    const s = id && this._hass && this._hass.states[id];
+    const l = s && s.attributes && s.attributes.event_types;
+    return Array.isArray(l) && l.length ? l : null;
+  }
+  _evOptions(id, cur, fallback) {
+    const types = this._evTypes(id);
+    if (!types) return fallback;
+    const o = [['', 'Beliebig']].concat(types.map((x) => [x, EV_LABELS[x] ? `${EV_LABELS[x]} (${x})` : x]));
+    if (cur && !types.includes(cur)) o.push([cur, `⚠ ${EV_LABELS[cur] || cur} – sendet diese Taste nicht`]);
+    return o;
+  }
+  _evWarnings(flow) {
+    return flow.nodes.filter((n) => n.type === 'trig_button').reduce((w, n) => {
+      const c = n.cfg || {}, types = this._evTypes(c.entity);
+      if (types && c.event_type && !types.includes(c.event_type)) w.push(`${this._friendly(c.entity)} sendet nie „${c.event_type}“ – bitte anderes Ereignis waehlen`);
+      return w;
+    }, []);
   }
   _hintFor(id) {
     const s = this._hass.states[id]; if (!s) return '';
@@ -1423,6 +1723,8 @@ class FlowCraftEditor extends HTMLElement {
   }
   _preview() {
     const f = this._flow, p = this._el.prev, v = validate(f);
+    v.warnings.push(...this._evWarnings(f));
+    f.nodes.filter((n) => T[n.type] && !this._typeAvailable(n.type)).forEach((n) => v.warnings.push(`${T[n.type].label} ist in diesem Home Assistant nicht verfuegbar`));
     try { p.textContent = JSON.stringify(compileFlow(f), null, 2) + (v.warnings.length ? '\n\nHinweise:\n- ' + v.warnings.join('\n- ') : '') + (v.errors.length ? '\n\nFehler:\n- ' + v.errors.join('\n- ') : ''); } catch (err) { p.textContent = 'Fehler: ' + err.message; }
     p.hidden = !p.hidden;
   }
@@ -1473,7 +1775,8 @@ class FlowCraftEditor extends HTMLElement {
   }
   async _deploy() {
     const f = this._flow, v = validate(f);
-    if (v.errors.length) { this._say(v.errors[0], 1); return; }
+    const evw = this._evWarnings(f);
+    if (v.errors.length || evw.length) { this._say(v.errors[0] || evw[0], 1); return; }
     let result;
     try { result = compileFlow(f); } catch (err) { this._say(err.message, 1); return; }
     try {
@@ -1574,18 +1877,35 @@ class FlowCraftEditor extends HTMLElement {
     if (t.multi) { const extra = (c.entities || []).flatMap((e, i) => this._outsTrace(n.id, i + 1, p)); return [{ id: n.id, text: `${t.icon} ${t.label} (${subFlat(t, c, L)}) — wuerde ausgefuehrt [SIMULIERT, nicht gesendet]: ${JSON.stringify(act)}` }, ...extra, ...this._outsTrace(n.id, 0, p)]; }
     return [{ id: n.id, text: `${t.icon} ${t.label} (${subFlat(t, c, L)}) — wuerde ausgefuehrt [SIMULIERT, nicht gesendet]: ${JSON.stringify(act)}` }, ...this._outsTrace(n.id, 0, p)];
   }
+  async _toggleRun() {
+    const b = this.querySelector('#bRun');
+    if (this._run) { this._run = null; b.classList.remove('pri'); this._say(''); this._render(); return; }
+    try {
+      const run = await loadRun(this);
+      if (!run) { this._say('Fuer diesen Flow ist noch kein Lauf gespeichert', 1); return; }
+      this._run = run; b.classList.add('pri'); this._render();
+      const changed = this._flow.deployedSig && this._flow.deployedSig !== this._sig(this._flow);
+      this._say(`Letzter Lauf: ${run.at.toLocaleString('de-DE')}${run.error ? ' - Fehler: ' + run.error : ''}${changed ? ' (Flow seit dem Deploy geaendert, Anzeige evtl. ungenau)' : ''}`, !!run.error);
+    } catch (e) { this._say('Lauf konnte nicht geladen werden: ' + (e.message || e), 1); }
+  }
   async _simulate() {
     if (this._simRunning) return;
     const f = this._flow, v = validate(f);
     if (v.errors.length) { this._say(v.errors[0], 1); return; }
-    const triggers = f.nodes.filter((n) => T[n.type] && T[n.type].cat === 'trigger');
+    let triggers = f.nodes.filter((n) => T[n.type] && T[n.type].cat === 'trigger');
     if (!triggers.length) { this._say('Kein Ausloeser vorhanden', 1); return; }
+    // ausgewaehlter Baustein: nur die Straenge abspielen, die dorthin bzw. von ihm weg fuehren
+    const pick = this._sel, up = new Set([pick]);
+    f.wires.forEach(() => f.wires.forEach((w) => { if (up.has(w.to)) up.add(w.from); }));
+    const mine = triggers.filter((n) => up.has(n.id));
+    if (mine.length) triggers = mine;
     this._simRunning = true;
     this._el.prev.hidden = false;
     let out = `Simulation von „${f.name}“ (${new Date().toLocaleTimeString('de-DE')}) - es wird NICHTS an Geraete gesendet:\n`;
     this._el.prev.textContent = out;
     this._say('Simulation laeuft ... (Ablauf wird auf dem Canvas animiert)');
     const playBranch = async (tr, o, label) => {
+      if (mine.length && pick !== tr.id && !f.wires.some((w) => w.from === tr.id && (w.out || 0) === o && up.has(w.to))) return;
       if (label) { out += `(Zweig „${label}“)\n`; this._el.prev.textContent = out; }
       const steps = this._outsTrace(tr.id, o, [tr.id]);
       if (!steps.length) { out += '(nicht verbunden)\n'; this._el.prev.textContent = out; return; }
