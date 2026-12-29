@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Version: 0.9.72 (2026-12-29 07:58 UTC) - HTML version of README.de.md -->
+<!-- Version: 0.9.73 (2026-12-29 08:00 UTC) - HTML version of README.de.md -->
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlowCraft – Anleitung</title><style>
 :root{--bg:#fff;--fg:#1d1f23;--mut:#666;--line:#e3e5e8;--soft:#f5f6f7;--acc:#2e7d32}
 @media (prefers-color-scheme:dark){:root{--bg:#16181b;--fg:#e6e7ea;--mut:#9aa0a8;--line:#2c3036;--soft:#1f2226;--acc:#66bb6a}}
@@ -50,11 +50,12 @@ hr{border:0;border-top:1px solid var(--line);margin:32px 0}
 <li><a href="#schritt-2-dashboard-anlegen">Schritt 2: Dashboard anlegen</a></li>
 </ul>
 </li>
+<li><a href="#deinstallieren">Deinstallieren</a></li>
 <li><a href="#sprache-und-gemeinsame-flows">Sprache und gemeinsame Flows</a></li>
 <li><a href="#kontakt">Kontakt</a></li>
 </ul>
 </div>
-</nav><main><!-- Version: 0.9.72 (2026-12-29 07:58 UTC) - Installation ueber Marketplace und Dashboard-Schritte -->
+</nav><main><!-- Version: 0.9.73 (2026-12-29 08:00 UTC) - Abschnitt Deinstallieren -->
 <h1 id="flowcraft">FlowCraft</h1>
 <p>Eine ausführliche, für Einsteiger verständliche Anleitung zur Lovelace-Karte
 <strong>FlowCraft</strong>, die grafisch erstellte Abläufe (Wenn → Falls → Dann) in
@@ -706,6 +707,15 @@ Baustein, wird er in der Palette gar nicht erst angezeigt.</p>
 <li>Schließe den Editor. FlowCraft füllt jetzt die ganze Seite.</li>
 </ol>
 <p>Du kannst die Karte auch auf ein vorhandenes Dashboard legen: eine Karte vom Typ <code>custom:flowcraft-editor</code> hinzufügen. Mehr ist nicht einzustellen.</p>
+<h2 id="deinstallieren">Deinstallieren</h2>
+<p>Die Karte oder das Dashboard zu entfernen löscht die von FlowCraft angelegten Automationen <strong>nicht</strong>. Sie bleiben in Home Assistant und laufen weiter. Wenn alles weg soll, halte diese Reihenfolge ein:</p>
+<ol>
+<li>Im Editor jeden Flow auswählen und <strong>löschen</strong>. Damit verschwinden auch seine Automation, Skripte und die Helfer der Alexa-Schalter.</li>
+<li>Das Dashboard unter <strong>Einstellungen → Dashboards</strong> löschen.</li>
+<li>FlowCraft unter <strong>Einstellungen → Marketplace</strong> deinstallieren (bei Installation von Hand: Ressource und <code>config/www/flowcraft.js</code> entfernen).</li>
+<li>Unter <strong>Einstellungen → Automationen &amp; Szenen</strong> nach Resten sehen. Automationen von FlowCraft haben eine interne ID, die mit <code>flowcraft_</code> beginnt.</li>
+</ol>
+<p>Flows, die du nicht gelöscht hast, bleiben in Home Assistant gespeichert und sind nach einer Neuinstallation wieder da.</p>
 <h2 id="sprache-und-gemeinsame-flows">Sprache und gemeinsame Flows</h2>
 <p>Die Oberfläche richtet sich nach der Sprache in Home Assistant: Deutsch, sonst Englisch.
 Alle Administratoren sehen dieselben Flows. Vorhandene Flows jedes Admins werden beim
@@ -714,6 +724,6 @@ Flows je Benutzer.</p>
 <h2 id="kontakt">Kontakt</h2>
 <p>Fragen und Fehlermeldungen bitte als <a href="https://github.com/robine2006/ha-flowcraft/issues">GitHub-Issue</a>.</p>
 <hr />
-<p><em>Diese Anleitung bezieht sich auf FlowCraft Version 0.9.72. Bei neuen
+<p><em>Diese Anleitung bezieht sich auf FlowCraft Version 0.9.73. Bei neuen
 Versionen mit neuen Bausteinen oder Funktionen wird sie entsprechend
 aktualisiert. Änderungen siehe <a href="CHANGELOG.md">CHANGELOG.md</a>.</em></p></main></body></html>

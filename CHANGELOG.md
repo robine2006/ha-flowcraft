@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.73 (2026-12-29 08:00 UTC)
+
+- Guides: installation via the Home Assistant Marketplace, creating the dashboard and uninstalling, step by step. No change in behaviour.
+
 ## 0.9.72 (2026-12-29 07:22 UTC)
 
 - Test window shows only the light value for *Is it dark?*; new screenshots for test window and running test.

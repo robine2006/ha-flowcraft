@@ -1,4 +1,4 @@
-<!-- Version: 0.9.72 (2026-12-29 07:58 UTC) - Marketplace installation and dashboard steps -->
+<!-- Version: 0.9.73 (2026-12-29 08:00 UTC) - Uninstall section -->
 # FlowCraft
 
 *[Deutsche Anleitung lesen](README.de.md)*
@@ -64,6 +64,17 @@ views:
 5. Close the editor. FlowCraft now fills the whole page.
 
 To add it to an existing dashboard instead, add a card of type `custom:flowcraft-editor`. It needs no further configuration.
+
+## Uninstalling
+
+Removing the card or the dashboard does **not** delete the automations FlowCraft created. They stay in Home Assistant and keep running. To remove everything, follow this order:
+
+1. In the editor, select each flow and **delete** it. This also removes its automation, scripts and Alexa switch helpers.
+2. Delete the dashboard under **Settings → Dashboards**.
+3. Uninstall FlowCraft under **Settings → Marketplace** (manual installation: remove the resource and `config/www/flowcraft.js`).
+4. Check **Settings → Automations & scenes** for leftovers. FlowCraft automations have an internal ID starting with `flowcraft_`.
+
+Saved flows that you did not delete remain stored in Home Assistant and reappear after reinstalling.
 
 ## Usage
 

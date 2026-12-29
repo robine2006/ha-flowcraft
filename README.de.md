@@ -1,4 +1,4 @@
-<!-- Version: 0.9.72 (2026-12-29 07:58 UTC) - Installation ueber Marketplace und Dashboard-Schritte -->
+<!-- Version: 0.9.73 (2026-12-29 08:00 UTC) - Abschnitt Deinstallieren -->
 # FlowCraft
 
 Eine ausführliche, für Einsteiger verständliche Anleitung zur Lovelace-Karte
@@ -388,6 +388,17 @@ views:
 
 Du kannst die Karte auch auf ein vorhandenes Dashboard legen: eine Karte vom Typ `custom:flowcraft-editor` hinzufügen. Mehr ist nicht einzustellen.
 
+## Deinstallieren
+
+Die Karte oder das Dashboard zu entfernen löscht die von FlowCraft angelegten Automationen **nicht**. Sie bleiben in Home Assistant und laufen weiter. Wenn alles weg soll, halte diese Reihenfolge ein:
+
+1. Im Editor jeden Flow auswählen und **löschen**. Damit verschwinden auch seine Automation, Skripte und die Helfer der Alexa-Schalter.
+2. Das Dashboard unter **Einstellungen → Dashboards** löschen.
+3. FlowCraft unter **Einstellungen → Marketplace** deinstallieren (bei Installation von Hand: Ressource und `config/www/flowcraft.js` entfernen).
+4. Unter **Einstellungen → Automationen & Szenen** nach Resten sehen. Automationen von FlowCraft haben eine interne ID, die mit `flowcraft_` beginnt.
+
+Flows, die du nicht gelöscht hast, bleiben in Home Assistant gespeichert und sind nach einer Neuinstallation wieder da.
+
 ## Sprache und gemeinsame Flows
 
 Die Oberfläche richtet sich nach der Sprache in Home Assistant: Deutsch, sonst Englisch.
@@ -401,6 +412,6 @@ Fragen und Fehlermeldungen bitte als [GitHub-Issue](https://github.com/robine200
 
 ---
 
-*Diese Anleitung bezieht sich auf FlowCraft Version 0.9.72. Bei neuen
+*Diese Anleitung bezieht sich auf FlowCraft Version 0.9.73. Bei neuen
 Versionen mit neuen Bausteinen oder Funktionen wird sie entsprechend
 aktualisiert. Änderungen siehe [CHANGELOG.md](CHANGELOG.md).*

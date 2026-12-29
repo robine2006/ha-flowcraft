@@ -1,7 +1,7 @@
 // ============================================================
 // FlowCraft - a Node-RED-style visual flow editor for Home Assistant
 // https://github.com/robine2006/ha-flowcraft
-// Version: 0.9.72 (2026-12-29 07:22 UTC) - Test window: readable current value for "Is it dark?"
+// Version: 0.9.73 (2026-12-29 08:00 UTC) - Guides: installation via Marketplace and uninstalling (no code change)
 // License: MIT (see LICENSE)
 // Full changelog: see CHANGELOG.md
 // ============================================================
@@ -34,7 +34,7 @@ const offs = (m) => {
 const hm = (s) => (s && /^\d{1,2}:\d{2}/.test(s) ? s.slice(0, 5).padStart(5, '0') + ':00' : undefined);
 const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== ''));
 const DAYS = [['mon', 'Mo'], ['tue', 'Di'], ['wed', 'Mi'], ['thu', 'Do'], ['fri', 'Fr'], ['sat', 'Sa'], ['sun', 'So']];
-const VERSION = '0.9.72';
+const VERSION = '0.9.73';
 const LOGO = `<svg class="logo" role="img" aria-label="FlowCraft" height="30" width="138" viewBox="-6 -10 699 152"><g transform="translate(0 6)"><rect width="120" height="120" rx="28" fill="#4CAF50"/><g fill="#1B1D22"><rect x="20" y="48" width="24" height="24" rx="6"/><rect x="48" y="48" width="24" height="24" rx="6"/><rect x="76" y="20" width="24" height="24" rx="6"/><rect x="76" y="76" width="24" height="24" rx="6"/></g><path d="M60 48V32H76M60 72V88H76" fill="none" stroke="#1B1D22" stroke-width="6" stroke-linejoin="round"/></g><g transform="translate(160 16)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 100V36C12 23 22 17 34 21M0 52H30" stroke="currentColor" stroke-width="11"/><path d="M56 20V100" stroke="currentColor" stroke-width="11"/><circle cx="103" cy="75" r="25" stroke="currentColor" stroke-width="11"/><path d="M150 52L167 100L184 62L201 100L218 52" stroke="currentColor" stroke-width="11"/><path d="M283 57C278 52 272 50 265 50C251 50 240 61 240 75C240 89 251 100 265 100C272 100 278 98 283 93" stroke="#4CAF50" stroke-width="11"/><path d="M305 100V52M305 70C309 55 321 48 333 52" stroke="#4CAF50" stroke-width="11"/><circle cx="380" cy="75" r="25" stroke="#4CAF50" stroke-width="11"/><path d="M405 52V100" stroke="#4CAF50" stroke-width="11"/><path d="M439 100V36C439 23 449 17 461 21M427 52H457" stroke="#4CAF50" stroke-width="11"/><path d="M495 32V86C495 97 504 102 514 98M483 52H513" stroke="#4CAF50" stroke-width="11"/><g transform="translate(35 -18.5) scale(0.36)"><path d="M28 56C28 34 43 22 62 22C80 22 90 35 90 52C90 77 73 92 52 92C40 92 30 88 14 92C24 82 28 70 28 56Z" fill="#E8E8EC" stroke="#6b7280" stroke-width="3"/><path d="M90 52C90 77 73 92 52 92C52 70 64 46 90 46Z" fill="#FF7A3D"/><path d="M88 38L108 45L89 52Z" fill="#FFC233"/><circle cx="72" cy="40" r="6" fill="#1B1D22"/></g></g></g></svg>`;
 const EV_LABELS = { initial_press: 'Erster Druck', short_release: 'Kurz gedrückt', long_press: 'Lang gedrückt (Anfang)', long_release: 'Lang gedrückt (Ende)', press_short: 'Kurz gedrückt', press_long: 'Lang gedrückt (Anfang)', press_cont: 'Lang gedrückt (wiederholt)', press_long_release: 'Lang gedrückt (Ende)' };
 const DEFAULT_PLATFORMS = ['matter', 'homematicip_local'];
