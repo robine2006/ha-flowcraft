@@ -1,4 +1,4 @@
-<!-- Version: 0.9.72 (2026-12-29 07:47 UTC) - Kopfzeile ergaenzt -->
+<!-- Version: 0.9.72 (2026-12-29 07:58 UTC) - Installation ueber Marketplace und Dashboard-Schritte -->
 # FlowCraft
 
 Eine ausführliche, für Einsteiger verständliche Anleitung zur Lovelace-Karte
@@ -11,6 +11,8 @@ YAML-Kenntnisse.
 ![FlowCraft Editor](docs/editor.png)
 
 ---
+
+> **Neu hier?** Zuerst zur [Installation](#installation), danach zum [ersten Flow](#3-schritt-für-schritt-deinen-ersten-flow-erstellen).
 
 ## 1. Was ist FlowCraft?
 
@@ -347,10 +349,44 @@ Baustein, wird er in der Palette gar nicht erst angezeigt.
 
 ## Installation
 
-Siehe [README.md](README.md#installation) (HACS oder manuell) – kurz
-zusammengefasst: über HACS als benutzerdefiniertes Repository (Typ „Dashboard“)
-hinzufügen, dann die Karte `custom:flowcraft-editor` auf einem Dashboard
-einbinden.
+Das machst du nur einmal: erst die Karte installieren, dann ein Dashboard dafür anlegen. Du brauchst ein Administrator-Konto in Home Assistant.
+
+### Schritt 1: Installieren (Home Assistant 2026.11 oder neuer)
+
+1. Öffne **Einstellungen → Marketplace**. Beim ersten Mal den Hinweis lesen und zustimmen.
+2. Klicke oben rechts auf **„Über Link hinzufügen“**.
+3. Gib `https://github.com/robine2006/ha-flowcraft` ein und klicke auf **„Hinzufügen“**. Home Assistant verlangt dafür zuerst die Verbindung mit einem GitHub-Konto (ein kostenloses reicht). Falls nach dem Typ gefragt wird: **Dashboard**.
+4. Öffne **FlowCraft** und klicke auf **„Installieren“**.
+5. Lade den Browser neu (Strg+F5).
+
+Die Dashboard-Ressource trägt der Marketplace selbst ein. Bei Home Assistant 2026.10 oder älter nimmst du stattdessen [HACS](https://hacs.xyz): dieselbe Adresse als benutzerdefiniertes Repository vom Typ „Dashboard“ hinzufügen.
+
+### Alternative: von Hand installieren
+
+1. Kopiere `flowcraft.js` in den Ordner `config/www/`.
+2. Unter **Einstellungen → Dashboards → ⋮ → Ressourcen** `/local/flowcraft.js` als **JavaScript-Modul** eintragen (fehlt „Ressourcen“, im Benutzerprofil den *Erweiterten Modus* einschalten).
+3. Browser neu laden.
+
+### Schritt 2: Dashboard anlegen
+
+Mit der Installation ist nur die Karte da. In der Seitenleiste erscheint sie erst, wenn sie auf einem Dashboard liegt.
+
+1. Öffne **Einstellungen → Dashboards** und klicke auf **„Dashboard hinzufügen“ → „Neues Dashboard von Grund auf“**.
+2. Nenne es `FlowCraft`, schalte **„In der Seitenleiste anzeigen“** und **„Nur für Administratoren“** ein und lege es an.
+3. Öffne **FlowCraft** in der Seitenleiste und klicke oben rechts auf den Stift (**Dashboard bearbeiten**).
+4. Öffne **⋮ → Raw-Konfigurationseditor**, ersetze den gesamten Inhalt durch Folgendes und klicke auf **„Speichern“**:
+
+```yaml
+views:
+  - title: FlowCraft
+    type: panel
+    cards:
+      - type: custom:flowcraft-editor
+```
+
+5. Schließe den Editor. FlowCraft füllt jetzt die ganze Seite.
+
+Du kannst die Karte auch auf ein vorhandenes Dashboard legen: eine Karte vom Typ `custom:flowcraft-editor` hinzufügen. Mehr ist nicht einzustellen.
 
 ## Sprache und gemeinsame Flows
 

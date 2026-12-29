@@ -1,4 +1,4 @@
-<!-- Version: 0.9.72 (2026-12-29 07:47 UTC) - Header added -->
+<!-- Version: 0.9.72 (2026-12-29 07:58 UTC) - Marketplace installation and dashboard steps -->
 # FlowCraft
 
 *[Deutsche Anleitung lesen](README.de.md)*
@@ -26,29 +26,44 @@ A visual, Node-RED-style flow editor for Home Assistant, built as a single Lovel
 
 ## Installation
 
-### HACS (recommended)
+You do this once: first install the card, then create a dashboard for it. You need a Home Assistant administrator account.
 
-1. In Home Assistant, open **HACS**.
-2. Click the three-dot menu → **Custom repositories**.
-3. Add `https://github.com/robine2006/ha-flowcraft`, type **Dashboard**.
-4. Find **FlowCraft** in the list and install it.
-5. Add the resource under **Settings → Dashboards → ⋮ → Resources** if it wasn't added automatically (`/hacsfiles/ha-flowcraft/flowcraft.js`, type: JavaScript Module).
+### Step 1: Install (Home Assistant 2026.11 or newer)
 
-### Manual
+1. Open **Settings → Marketplace**. The first time, read the notice and accept it.
+2. Click **Add from link** (top right).
+3. Enter `https://github.com/robine2006/ha-flowcraft` and click **Add**. Home Assistant asks you to connect a GitHub account first (a free account is enough). If it asks for the type, choose **Dashboard**.
+4. Open **FlowCraft** and click **Install**.
+5. Reload your browser (Ctrl+F5).
+
+The Marketplace adds the dashboard resource for you. On Home Assistant 2026.10 or older, use [HACS](https://hacs.xyz) instead: add the same address as a custom repository of type **Dashboard**.
+
+### Alternative: manual installation
 
 1. Copy `flowcraft.js` into your `config/www/` folder.
-2. Go to **Settings → Dashboards → ⋮ → Resources** and add `/local/flowcraft.js` as a **JavaScript Module**.
+2. Go to **Settings → Dashboards → ⋮ → Resources** and add `/local/flowcraft.js` as a **JavaScript Module** (if you do not see **Resources**, turn on *Advanced mode* in your user profile).
 3. Reload your browser.
 
-## Adding the card
+### Step 2: Create the dashboard
 
-Add a card of type `custom:flowcraft-editor` to any dashboard, e.g. via YAML:
+Installing adds only the card. It does not appear in the sidebar until you put it on a dashboard.
+
+1. Open **Settings → Dashboards** and click **Add dashboard → New dashboard from scratch**.
+2. Name it `FlowCraft`, switch on **Show in sidebar** and **Admin only**, and create it.
+3. Open **FlowCraft** in the sidebar and click the pencil (**Edit dashboard**) at the top right.
+4. Open **⋮ → Raw configuration editor**, replace the whole content with the following and click **Save**:
 
 ```yaml
-type: custom:flowcraft-editor
+views:
+  - title: FlowCraft
+    type: panel
+    cards:
+      - type: custom:flowcraft-editor
 ```
 
-The card takes up the full available height and needs no further configuration — everything (your flows, your integration filter) is stored per Home Assistant user.
+5. Close the editor. FlowCraft now fills the whole page.
+
+To add it to an existing dashboard instead, add a card of type `custom:flowcraft-editor`. It needs no further configuration.
 
 ## Usage
 

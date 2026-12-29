@@ -3,6 +3,7 @@
 ## 0.9.72 (2026-12-29 07:22 UTC)
 
 - Test window shows only the light value for *Is it dark?*; new screenshots for test window and running test.
+- Documentation (2026-12-29 07:58 UTC): installation via the Home Assistant Marketplace and creating the dashboard, step by step.
 
 ## 0.9.71 (2026-12-29 07:13 UTC)
 

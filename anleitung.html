@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<!-- Version: 0.9.72 (2026-12-29 07:22 UTC) - HTML version of README.de.md -->
+<!-- Version: 0.9.72 (2026-12-29 07:58 UTC) - HTML version of README.de.md -->
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlowCraft – Anleitung</title><style>
 :root{--bg:#fff;--fg:#1d1f23;--mut:#666;--line:#e3e5e8;--soft:#f5f6f7;--acc:#2e7d32}
 @media (prefers-color-scheme:dark){:root{--bg:#16181b;--fg:#e6e7ea;--mut:#9aa0a8;--line:#2c3036;--soft:#1f2226;--acc:#66bb6a}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font:16px/1.65 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);display:flex}
 td img{box-shadow:none}
+table:has(td img){display:table;table-layout:fixed}
 
 nav{position:sticky;top:0;height:100vh;overflow:auto;width:290px;flex:none;padding:20px 16px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
 nav ul{list-style:none;margin:0;padding-left:12px}nav>div>ul{padding:0}nav li{margin:4px 0}nav a{color:var(--fg);text-decoration:none}nav a:hover{color:var(--acc)}
@@ -18,7 +19,7 @@ code{background:var(--soft);padding:2px 5px;border-radius:4px;font-size:.9em}pre
 blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0}
 hr{border:0;border-top:1px solid var(--line);margin:32px 0}
 @media (max-width:800px){body{display:block}nav{position:static;width:auto;height:auto;max-height:45vh}main{padding:20px}}
-table:has(td img){display:table;table-layout:fixed}</style></head>
+</style></head>
 <body><nav><a class="lang" href="guide.html">English version</a><strong>Inhalt</strong><div class="toc">
 <ul>
 <li><a href="#1-was-ist-flowcraft">1. Was ist FlowCraft?</a></li>
@@ -43,18 +44,27 @@ table:has(td img){display:table;table-layout:fixed}</style></head>
 <li><a href="#7-tastenkürzel">7. Tastenkürzel</a></li>
 <li><a href="#8-was-muss-in-home-assistant-zusätzlich-installierteingerichtet-sein">8. Was muss in Home Assistant zusätzlich installiert/eingerichtet sein?</a></li>
 <li><a href="#9-fehlerbehebung">9. Fehlerbehebung</a></li>
-<li><a href="#installation">Installation</a></li>
+<li><a href="#installation">Installation</a><ul>
+<li><a href="#schritt-1-installieren-home-assistant-202611-oder-neuer">Schritt 1: Installieren (Home Assistant 2026.11 oder neuer)</a></li>
+<li><a href="#alternative-von-hand-installieren">Alternative: von Hand installieren</a></li>
+<li><a href="#schritt-2-dashboard-anlegen">Schritt 2: Dashboard anlegen</a></li>
+</ul>
+</li>
 <li><a href="#sprache-und-gemeinsame-flows">Sprache und gemeinsame Flows</a></li>
 <li><a href="#kontakt">Kontakt</a></li>
 </ul>
 </div>
-</nav><main><h1 id="flowcraft">FlowCraft</h1>
+</nav><main><!-- Version: 0.9.72 (2026-12-29 07:58 UTC) - Installation ueber Marketplace und Dashboard-Schritte -->
+<h1 id="flowcraft">FlowCraft</h1>
 <p>Eine ausführliche, für Einsteiger verständliche Anleitung zur Lovelace-Karte
 <strong>FlowCraft</strong>, die grafisch erstellte Abläufe (Wenn → Falls → Dann) in
 native Home-Assistant-Automationen und -Skripte übersetzt – ganz ohne
 YAML-Kenntnisse.</p>
 <p><img alt="FlowCraft Editor" src="docs/editor.png" /></p>
 <hr />
+<blockquote>
+<p><strong>Neu hier?</strong> Zuerst zur <a href="#installation">Installation</a>, danach zum <a href="#3-schritt-für-schritt-deinen-ersten-flow-erstellen">ersten Flow</a>.</p>
+</blockquote>
 <h2 id="1-was-ist-flowcraft">1. Was ist FlowCraft?</h2>
 <p>FlowCraft ist eine Lovelace-Karte für dein Home-Assistant-Dashboard. Sie
 sieht aus wie ein kleines Node-RED: Du ziehst Bausteine ("Nodes") auf eine
@@ -662,10 +672,40 @@ Baustein, wird er in der Palette gar nicht erst angezeigt.</p>
 </table>
 <hr />
 <h2 id="installation">Installation</h2>
-<p>Siehe <a href="README.md#installation">README.md</a> (HACS oder manuell) – kurz
-zusammengefasst: über HACS als benutzerdefiniertes Repository (Typ „Dashboard“)
-hinzufügen, dann die Karte <code>custom:flowcraft-editor</code> auf einem Dashboard
-einbinden.</p>
+<p>Das machst du nur einmal: erst die Karte installieren, dann ein Dashboard dafür anlegen. Du brauchst ein Administrator-Konto in Home Assistant.</p>
+<h3 id="schritt-1-installieren-home-assistant-202611-oder-neuer">Schritt 1: Installieren (Home Assistant 2026.11 oder neuer)</h3>
+<ol>
+<li>Öffne <strong>Einstellungen → Marketplace</strong>. Beim ersten Mal den Hinweis lesen und zustimmen.</li>
+<li>Klicke oben rechts auf <strong>„Über Link hinzufügen“</strong>.</li>
+<li>Gib <code>https://github.com/robine2006/ha-flowcraft</code> ein und klicke auf <strong>„Hinzufügen“</strong>. Home Assistant verlangt dafür zuerst die Verbindung mit einem GitHub-Konto (ein kostenloses reicht). Falls nach dem Typ gefragt wird: <strong>Dashboard</strong>.</li>
+<li>Öffne <strong>FlowCraft</strong> und klicke auf <strong>„Installieren“</strong>.</li>
+<li>Lade den Browser neu (Strg+F5).</li>
+</ol>
+<p>Die Dashboard-Ressource trägt der Marketplace selbst ein. Bei Home Assistant 2026.10 oder älter nimmst du stattdessen <a href="https://hacs.xyz">HACS</a>: dieselbe Adresse als benutzerdefiniertes Repository vom Typ „Dashboard“ hinzufügen.</p>
+<h3 id="alternative-von-hand-installieren">Alternative: von Hand installieren</h3>
+<ol>
+<li>Kopiere <code>flowcraft.js</code> in den Ordner <code>config/www/</code>.</li>
+<li>Unter <strong>Einstellungen → Dashboards → ⋮ → Ressourcen</strong> <code>/local/flowcraft.js</code> als <strong>JavaScript-Modul</strong> eintragen (fehlt „Ressourcen“, im Benutzerprofil den <em>Erweiterten Modus</em> einschalten).</li>
+<li>Browser neu laden.</li>
+</ol>
+<h3 id="schritt-2-dashboard-anlegen">Schritt 2: Dashboard anlegen</h3>
+<p>Mit der Installation ist nur die Karte da. In der Seitenleiste erscheint sie erst, wenn sie auf einem Dashboard liegt.</p>
+<ol>
+<li>Öffne <strong>Einstellungen → Dashboards</strong> und klicke auf <strong>„Dashboard hinzufügen“ → „Neues Dashboard von Grund auf“</strong>.</li>
+<li>Nenne es <code>FlowCraft</code>, schalte <strong>„In der Seitenleiste anzeigen“</strong> und <strong>„Nur für Administratoren“</strong> ein und lege es an.</li>
+<li>Öffne <strong>FlowCraft</strong> in der Seitenleiste und klicke oben rechts auf den Stift (<strong>Dashboard bearbeiten</strong>).</li>
+<li>Öffne <strong>⋮ → Raw-Konfigurationseditor</strong>, ersetze den gesamten Inhalt durch Folgendes und klicke auf <strong>„Speichern“</strong>:</li>
+</ol>
+<pre><code class="language-yaml">views:
+  - title: FlowCraft
+    type: panel
+    cards:
+      - type: custom:flowcraft-editor
+</code></pre>
+<ol start="5">
+<li>Schließe den Editor. FlowCraft füllt jetzt die ganze Seite.</li>
+</ol>
+<p>Du kannst die Karte auch auf ein vorhandenes Dashboard legen: eine Karte vom Typ <code>custom:flowcraft-editor</code> hinzufügen. Mehr ist nicht einzustellen.</p>
 <h2 id="sprache-und-gemeinsame-flows">Sprache und gemeinsame Flows</h2>
 <p>Die Oberfläche richtet sich nach der Sprache in Home Assistant: Deutsch, sonst Englisch.
 Alle Administratoren sehen dieselben Flows. Vorhandene Flows jedes Admins werden beim

@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<!-- Version: 0.9.72 (2026-12-29 07:22 UTC) - HTML version of README.md -->
+<!-- Version: 0.9.72 (2026-12-29 07:58 UTC) - HTML version of README.md -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlowCraft – Guide</title><style>
 :root{--bg:#fff;--fg:#1d1f23;--mut:#666;--line:#e3e5e8;--soft:#f5f6f7;--acc:#2e7d32}
 @media (prefers-color-scheme:dark){:root{--bg:#16181b;--fg:#e6e7ea;--mut:#9aa0a8;--line:#2c3036;--soft:#1f2226;--acc:#66bb6a}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font:16px/1.65 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);display:flex}
 td img{box-shadow:none}
+table:has(td img){display:table;table-layout:fixed}
 
 nav{position:sticky;top:0;height:100vh;overflow:auto;width:290px;flex:none;padding:20px 16px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
 nav ul{list-style:none;margin:0;padding-left:12px}nav>div>ul{padding:0}nav li{margin:4px 0}nav a{color:var(--fg);text-decoration:none}nav a:hover{color:var(--acc)}
@@ -23,11 +24,11 @@ hr{border:0;border-top:1px solid var(--line);margin:32px 0}
 <ul>
 <li><a href="#features">Features</a></li>
 <li><a href="#installation">Installation</a><ul>
-<li><a href="#hacs-recommended">HACS (recommended)</a></li>
-<li><a href="#manual">Manual</a></li>
+<li><a href="#step-1-install-home-assistant-202611-or-newer">Step 1: Install (Home Assistant 2026.11 or newer)</a></li>
+<li><a href="#alternative-manual-installation">Alternative: manual installation</a></li>
+<li><a href="#step-2-create-the-dashboard">Step 2: Create the dashboard</a></li>
 </ul>
 </li>
-<li><a href="#adding-the-card">Adding the card</a></li>
 <li><a href="#usage">Usage</a><ul>
 <li><a href="#info-text-notes-and-frames">Info text (notes and frames)</a></li>
 <li><a href="#last-real-run">Last real run</a></li>
@@ -47,7 +48,8 @@ hr{border:0;border-top:1px solid var(--line);margin:32px 0}
 <li><a href="#license">License</a></li>
 </ul>
 </div>
-</nav><main><h1 id="flowcraft">FlowCraft</h1>
+</nav><main><!-- Version: 0.9.72 (2026-12-29 07:58 UTC) - Marketplace installation and dashboard steps -->
+<h1 id="flowcraft">FlowCraft</h1>
 <p><img alt="FlowCraft editor" src="docs/editor.png" /></p>
 <p>A visual, Node-RED-style flow editor for Home Assistant, built as a single Lovelace custom card. Design your automation logic on a canvas — drag triggers, conditions and actions, wire them together — and FlowCraft compiles it into a native Home Assistant automation (or, for Alexa switches, native HA scripts plus a helper). No YAML required, and nothing runs through a separate add-on: the compiled result is a plain automation/script that lives entirely in your own Home Assistant configuration.</p>
 <h2 id="features">Features</h2>
@@ -68,25 +70,40 @@ hr{border:0;border-top:1px solid var(--line);margin:32px 0}
 <li>Automatic detection of which node types are usable, based on what entities/integrations your installation actually has</li>
 </ul>
 <h2 id="installation">Installation</h2>
-<h3 id="hacs-recommended">HACS (recommended)</h3>
+<p>You do this once: first install the card, then create a dashboard for it. You need a Home Assistant administrator account.</p>
+<h3 id="step-1-install-home-assistant-202611-or-newer">Step 1: Install (Home Assistant 2026.11 or newer)</h3>
 <ol>
-<li>In Home Assistant, open <strong>HACS</strong>.</li>
-<li>Click the three-dot menu → <strong>Custom repositories</strong>.</li>
-<li>Add <code>https://github.com/robine2006/ha-flowcraft</code>, type <strong>Dashboard</strong>.</li>
-<li>Find <strong>FlowCraft</strong> in the list and install it.</li>
-<li>Add the resource under <strong>Settings → Dashboards → ⋮ → Resources</strong> if it wasn't added automatically (<code>/hacsfiles/ha-flowcraft/flowcraft.js</code>, type: JavaScript Module).</li>
+<li>Open <strong>Settings → Marketplace</strong>. The first time, read the notice and accept it.</li>
+<li>Click <strong>Add from link</strong> (top right).</li>
+<li>Enter <code>https://github.com/robine2006/ha-flowcraft</code> and click <strong>Add</strong>. Home Assistant asks you to connect a GitHub account first (a free account is enough). If it asks for the type, choose <strong>Dashboard</strong>.</li>
+<li>Open <strong>FlowCraft</strong> and click <strong>Install</strong>.</li>
+<li>Reload your browser (Ctrl+F5).</li>
 </ol>
-<h3 id="manual">Manual</h3>
+<p>The Marketplace adds the dashboard resource for you. On Home Assistant 2026.10 or older, use <a href="https://hacs.xyz">HACS</a> instead: add the same address as a custom repository of type <strong>Dashboard</strong>.</p>
+<h3 id="alternative-manual-installation">Alternative: manual installation</h3>
 <ol>
 <li>Copy <code>flowcraft.js</code> into your <code>config/www/</code> folder.</li>
-<li>Go to <strong>Settings → Dashboards → ⋮ → Resources</strong> and add <code>/local/flowcraft.js</code> as a <strong>JavaScript Module</strong>.</li>
+<li>Go to <strong>Settings → Dashboards → ⋮ → Resources</strong> and add <code>/local/flowcraft.js</code> as a <strong>JavaScript Module</strong> (if you do not see <strong>Resources</strong>, turn on <em>Advanced mode</em> in your user profile).</li>
 <li>Reload your browser.</li>
 </ol>
-<h2 id="adding-the-card">Adding the card</h2>
-<p>Add a card of type <code>custom:flowcraft-editor</code> to any dashboard, e.g. via YAML:</p>
-<pre><code class="language-yaml">type: custom:flowcraft-editor
+<h3 id="step-2-create-the-dashboard">Step 2: Create the dashboard</h3>
+<p>Installing adds only the card. It does not appear in the sidebar until you put it on a dashboard.</p>
+<ol>
+<li>Open <strong>Settings → Dashboards</strong> and click <strong>Add dashboard → New dashboard from scratch</strong>.</li>
+<li>Name it <code>FlowCraft</code>, switch on <strong>Show in sidebar</strong> and <strong>Admin only</strong>, and create it.</li>
+<li>Open <strong>FlowCraft</strong> in the sidebar and click the pencil (<strong>Edit dashboard</strong>) at the top right.</li>
+<li>Open <strong>⋮ → Raw configuration editor</strong>, replace the whole content with the following and click <strong>Save</strong>:</li>
+</ol>
+<pre><code class="language-yaml">views:
+  - title: FlowCraft
+    type: panel
+    cards:
+      - type: custom:flowcraft-editor
 </code></pre>
-<p>The card takes up the full available height and needs no further configuration — everything (your flows, your integration filter) is stored per Home Assistant user.</p>
+<ol start="5">
+<li>Close the editor. FlowCraft now fills the whole page.</li>
+</ol>
+<p>To add it to an existing dashboard instead, add a card of type <code>custom:flowcraft-editor</code>. It needs no further configuration.</p>
 <h2 id="usage">Usage</h2>
 <p><img src="docs/werkzeugleiste.png" alt="Toolbar"></p>
 <p><img src="docs/verbinden.png" alt="Connecting nodes"></p>
