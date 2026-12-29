@@ -1,4 +1,4 @@
-<!-- Version: 0.9.73 (2026-12-29 08:00 UTC) - Abschnitt Deinstallieren -->
+<!-- Version: 0.9.73 (2026-12-29 08:06 UTC) - Hinweis fruehe Version -->
 # FlowCraft
 
 Eine ausführliche, für Einsteiger verständliche Anleitung zur Lovelace-Karte
@@ -7,6 +7,8 @@ native Home-Assistant-Automationen und -Skripte übersetzt – ganz ohne
 YAML-Kenntnisse.
 
 *[Read this in English](README.md)*
+
+> **Frühe Version:** FlowCraft ist neu und noch nicht in allen Situationen erprobt. Prüfe jeden Flow nach dem Deploy, bevor du dich darauf verlässt. Fehler bitte als [GitHub-Issue](https://github.com/robine2006/ha-flowcraft/issues) melden.
 
 ![FlowCraft Editor](docs/editor.png)
 

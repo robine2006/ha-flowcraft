@@ -1,7 +1,9 @@
-<!-- Version: 0.9.73 (2026-12-29 08:00 UTC) - Uninstall section -->
+<!-- Version: 0.9.73 (2026-12-29 08:06 UTC) - Early version note -->
 # FlowCraft
 
 *[Deutsche Anleitung lesen](README.de.md)*
+
+> **Early version:** FlowCraft is new and not yet proven in every situation. Check each flow after deploying before you rely on it. Please report bugs as a [GitHub issue](https://github.com/robine2006/ha-flowcraft/issues).
 
 ![FlowCraft editor](docs/editor.png)
 

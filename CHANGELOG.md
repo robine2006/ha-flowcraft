@@ -3,6 +3,7 @@
 ## 0.9.73 (2026-12-29 08:00 UTC)
 
 - Guides: installation via the Home Assistant Marketplace, creating the dashboard and uninstalling, step by step. No change in behaviour.
+- Guides marked as early version (2026-12-29 08:06 UTC).
 
 ## 0.9.72 (2026-12-29 07:22 UTC)
 
