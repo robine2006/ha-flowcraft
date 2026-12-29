@@ -1,3 +1,4 @@
+<!-- Version: 0.9.72 (2026-12-29 07:47 UTC) - Kopfzeile ergaenzt -->
 # FlowCraft
 
 Eine ausführliche, für Einsteiger verständliche Anleitung zur Lovelace-Karte
