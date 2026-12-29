@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<!-- Version: 0.9.72 (2026-12-29 07:22 UTC) - HTML version of README.de.md -->
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlowCraft – Anleitung</title><style>
+:root{--bg:#fff;--fg:#1d1f23;--mut:#666;--line:#e3e5e8;--soft:#f5f6f7;--acc:#2e7d32}
+@media (prefers-color-scheme:dark){:root{--bg:#16181b;--fg:#e6e7ea;--mut:#9aa0a8;--line:#2c3036;--soft:#1f2226;--acc:#66bb6a}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);display:flex}
+td img{box-shadow:none}
+
+nav{position:sticky;top:0;height:100vh;overflow:auto;width:290px;flex:none;padding:20px 16px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;margin:0;padding-left:12px}nav>div>ul{padding:0}nav li{margin:4px 0}nav a{color:var(--fg);text-decoration:none}nav a:hover{color:var(--acc)}
+nav .lang{display:block;margin-bottom:14px;font-weight:600;color:var(--acc)}
+main{flex:1;min-width:0;max-width:900px;margin:0 auto;padding:32px 36px 80px}
+h1{margin-top:0;font-size:34px}h2{margin-top:48px;padding-bottom:6px;border-bottom:2px solid var(--acc)}h3{margin-top:32px}
+a{color:var(--acc)}img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.18);margin:8px 0}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--soft)}
+code{background:var(--soft);padding:2px 5px;border-radius:4px;font-size:.9em}pre{background:var(--soft);padding:14px;border-radius:8px;overflow:auto}pre code{padding:0}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+@media (max-width:800px){body{display:block}nav{position:static;width:auto;height:auto;max-height:45vh}main{padding:20px}}
+table:has(td img){display:table;table-layout:fixed}</style></head>
+<body><nav><a class="lang" href="guide.html">English version</a><strong>Inhalt</strong><div class="toc">
+<ul>
+<li><a href="#1-was-ist-flowcraft">1. Was ist FlowCraft?</a></li>
+<li><a href="#2-die-bedienoberfläche-im-überblick">2. Die Bedienoberfläche im Überblick</a><ul>
+<li><a href="#21-werkzeugleiste-von-links-nach-rechts">2.1 Werkzeugleiste (von links nach rechts)</a></li>
+<li><a href="#22-bausteinpalette-links">2.2 Bausteinpalette (links)</a></li>
+<li><a href="#23-zeichenfläche-canvas">2.3 Zeichenfläche (Canvas)</a></li>
+<li><a href="#24-einstellungsfeld-rechts">2.4 Einstellungsfeld (rechts)</a></li>
+<li><a href="#25-simulieren-und-letzter-lauf">2.5 Simulieren und „Letzter Lauf“</a></li>
+<li><a href="#26-info-text-notiz-und-rahmen">2.6 Info-Text (Notiz und Rahmen)</a></li>
+</ul>
+</li>
+<li><a href="#3-schritt-für-schritt-deinen-ersten-flow-erstellen">3. Schritt-für-Schritt: Deinen ersten Flow erstellen</a></li>
+<li><a href="#4-alle-bausteine-im-detail">4. Alle Bausteine im Detail</a><ul>
+<li><a href="#41-auslöser-wenn--startet-einen-ablauf">4.1 Auslöser (Wenn) – startet einen Ablauf</a></li>
+<li><a href="#42-bedingungen-falls--lässt-den-ablauf-nur-unter-bestimmten-umständen-weiterlaufen">4.2 Bedingungen (Falls) – lässt den Ablauf nur unter bestimmten Umständen weiterlaufen</a></li>
+<li><a href="#43-aktionen-dann--was-tatsächlich-passiert">4.3 Aktionen (Dann) – was tatsächlich passiert</a></li>
+</ul>
+</li>
+<li><a href="#5-mehrere-flows-aktivierendeaktivieren-löschen">5. Mehrere Flows, aktivieren/deaktivieren, löschen</a></li>
+<li><a href="#6-der-integrationen-filter">6. Der „Integrationen“-Filter</a></li>
+<li><a href="#7-tastenkürzel">7. Tastenkürzel</a></li>
+<li><a href="#8-was-muss-in-home-assistant-zusätzlich-installierteingerichtet-sein">8. Was muss in Home Assistant zusätzlich installiert/eingerichtet sein?</a></li>
+<li><a href="#9-fehlerbehebung">9. Fehlerbehebung</a></li>
+<li><a href="#installation">Installation</a></li>
+<li><a href="#sprache-und-gemeinsame-flows">Sprache und gemeinsame Flows</a></li>
+<li><a href="#kontakt">Kontakt</a></li>
+</ul>
+</div>
+</nav><main><h1 id="flowcraft">FlowCraft</h1>
+<p>Eine ausführliche, für Einsteiger verständliche Anleitung zur Lovelace-Karte
+<strong>FlowCraft</strong>, die grafisch erstellte Abläufe (Wenn → Falls → Dann) in
+native Home-Assistant-Automationen und -Skripte übersetzt – ganz ohne
+YAML-Kenntnisse.</p>
+<p><img alt="FlowCraft Editor" src="docs/editor.png" /></p>
+<hr />
+<h2 id="1-was-ist-flowcraft">1. Was ist FlowCraft?</h2>
+<p>FlowCraft ist eine Lovelace-Karte für dein Home-Assistant-Dashboard. Sie
+sieht aus wie ein kleines Node-RED: Du ziehst Bausteine ("Nodes") auf eine
+Zeichenfläche, verbindest sie mit Linien und beschreibst so einen Ablauf
+nach dem Muster:</p>
+<blockquote>
+<p><strong>Wenn</strong> etwas passiert (Auslöser) <strong>→ Falls</strong> eine Bedingung zutrifft
+(optional) <strong>→ Dann</strong> tue etwas (Aktion).</p>
+</blockquote>
+<p>Wenn du auf <strong>„Deploy“</strong> klickst, übersetzt die Karte deinen selbst
+gebauten Ablauf automatisch in eine ganz normale Home-Assistant-Automation
+(oder beim Alexa-Schalter in Skripte plus einen Helfer) und legt sie in Home Assistant
+an. Du musst also <strong>kein YAML schreiben</strong> – die Karte erledigt das für dich
+im Hintergrund. Es läuft dabei kein separater Dienst oder Add-on mit: das
+Ergebnis ist eine ganz normale Automation/ein normales Skript, das komplett
+in deiner eigenen Home-Assistant-Konfiguration lebt.</p>
+<p>Installationsanleitung siehe Abschnitt „Installation“ weiter unten bzw. in
+der <a href="guide.html">README.md</a>.</p>
+<hr />
+<h2 id="2-die-bedienoberfläche-im-überblick">2. Die Bedienoberfläche im Überblick</h2>
+<p>Oben in der Karte gibt es eine Werkzeugleiste, links eine Bausteinpalette,
+in der Mitte die Zeichenfläche (Canvas) und rechts das Einstellungsfeld für
+den gerade ausgewählten Baustein.</p>
+<h3 id="21-werkzeugleiste-von-links-nach-rechts">2.1 Werkzeugleiste (von links nach rechts)</h3>
+<p><img src="docs/werkzeugleiste.png" alt="Werkzeugleiste"></p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dropdown (Flow-Auswahl)</td>
+<td>Wechselt zwischen deinen gespeicherten Flows (ein Flow = ein Ablauf/eine spätere Automation)</td>
+</tr>
+<tr>
+<td><strong>+ Neuer Flow</strong></td>
+<td>Legt einen weiteren, leeren Flow an</td>
+</tr>
+<tr>
+<td>Textfeld „Flow-Name“</td>
+<td>Name des aktuell geöffneten Flows (frei wählbar, erscheint später als Automations-Name)</td>
+</tr>
+<tr>
+<td>Checkbox <strong>„aktiv“</strong></td>
+<td>Legt fest, ob die Automation nach dem Deploy ein- oder ausgeschaltet ist</td>
+</tr>
+<tr>
+<td><strong>Deploy</strong></td>
+<td>Übersetzt den Flow in eine echte HA-Automation/HA-Skript und speichert sie in Home Assistant</td>
+</tr>
+<tr>
+<td><strong>▶ Test</strong></td>
+<td>Führt die bereits deployte Automation/das Skript einmal wirklich aus (inkl. Prüfung der Falls-Bedingungen mit den aktuellen echten Werten) – zum Debuggen, ohne extra Helfer. Solange der Test läuft, steht oben auf der Fläche ein oranges Feld mit der verstrichenen Zeit. Darin brichst du den Test mit <strong>✖ Abbrechen</strong> ab (bereits geschaltete Geräte bleiben, wie sie sind); während einer Verzögerung überspringt <strong>⏭ Weiter</strong> die Wartezeit. Flows mit Verzögerung werden dafür immer mit einer vorübergehenden Automation aus dem Stand auf der Fläche getestet (ohne Deploy, Wochentags- und Titelfilter des Auslösers werden übersprungen). Der Lauf wird live angezeigt: Der aktuelle Baustein blinkt, erledigte sind grün, bei Verzögerungen läuft die Restzeit mit, am Ende steht „Test beendet“ (Administrator-Konto nötig). <strong>Test-Vorgaben:</strong> Hat der Flow Bedingungen oder mehrere Auslöser, öffnet <strong>▶ Test</strong> ein kleines Fenster. Dort wählst du den Auslöser und stellst jede Bedingung auf <em>echt prüfen</em>, <em>als erfüllt</em> oder <em>als nicht erfüllt annehmen</em> (der aktuelle Stand steht dabei). Bei Vorgaben legt FlowCraft eine vorübergehende Automation aus dem Stand auf der Fläche an (auch ohne Deploy) und löscht sie danach; die deployte Automation bleibt unverändert. Wochentags- und Titelfilter des Auslösers werden dabei übersprungen. Geräte werden wirklich geschaltet. Ein Klick auf die leere Fläche entfernt die Markierungen</td>
+</tr>
+<tr>
+<td><strong>🔍 Simulieren</strong></td>
+<td>Prüft alle Bedingungen mit den aktuellen Werten und zeigt Schritt für Schritt an, was passieren <em>würde</em> – schaltet aber <strong>nichts</strong> wirklich</td>
+</tr>
+<tr>
+<td><strong>Vorschau</strong></td>
+<td>Zeigt das erzeugte HA-YAML als Text an (nur zur Kontrolle, muss nicht verstanden werden)</td>
+</tr>
+<tr>
+<td><strong>Flow löschen</strong></td>
+<td>Löscht den aktuell geöffneten Flow inkl. der zugehörigen Automation/Skripte in Home Assistant</td>
+</tr>
+<tr>
+<td><strong>⚙ Integrationen</strong></td>
+<td>Öffnet einen Filter: welche Integrationen bei der Geräteauswahl angeboten werden (siehe Abschnitt 6)</td>
+</tr>
+<tr>
+<td><strong>⧉ Kopieren / 📋 Einfügen</strong></td>
+<td>Kopiert/fügt ausgewählte Bausteine ein (auch per Strg+C / Strg+V)</td>
+</tr>
+<tr>
+<td><strong>↶ Rückgängig</strong></td>
+<td>Macht die letzte Änderung rückgängig (auch per Strg+Z)</td>
+</tr>
+<tr>
+<td><strong>🕘 Letzter Lauf</strong></td>
+<td>Zeigt auf der Zeichenfläche, welchen Weg der Flow zuletzt wirklich genommen hat (siehe Abschnitt 2.5)</td>
+</tr>
+<tr>
+<td><strong>− / 100 % / +</strong></td>
+<td>Ansicht verkleinern, zurück auf 100 %, vergrößern (auch Strg + Mausrad)</td>
+</tr>
+<tr>
+<td><strong>⛶ Alles</strong></td>
+<td>Verkleinert so weit, dass der ganze Flow zu sehen ist</td>
+</tr>
+<tr>
+<td><strong>🧹 Aufräumen</strong></td>
+<td>Ordnet die Bausteine in sauberen Reihen an (mit „Rückgängig“ widerrufbar)</td>
+</tr>
+<tr>
+<td><strong>⬇ Export / ⬆ Import</strong></td>
+<td>Sichert den Flow als JSON-Datei bzw. lädt ihn wieder</td>
+</tr>
+<tr>
+<td>Statuszeile</td>
+<td>Zeigt Erfolgs- oder Fehlermeldungen an</td>
+</tr>
+<tr>
+<td>„vX.X.X“</td>
+<td>Die aktuelle Version der Karte</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-bausteinpalette-links">2.2 Bausteinpalette (links)</h3>
+<p>Die Palette hat vier Gruppen:</p>
+<table><tr>
+<td valign="top" width="25%"><strong>Notiz</strong><br>Info-Text, siehe 2.6<br><img src="docs/palette-notiz.png" alt="Palette: Notiz" width="170"></td>
+<td valign="top" width="25%"><strong>Auslöser (Wenn)</strong><br>womit ein Ablauf startet<br><img src="docs/palette-ausloeser.png" alt="Palette: Auslöser (Wenn)" width="170"></td>
+<td valign="top" width="25%"><strong>Bedingung (Falls)</strong><br>ein Filter, der nur unter bestimmten Umständen weiterlaufen lässt<br><img src="docs/palette-bedingungen.png" alt="Palette: Bedingung (Falls)" width="170"></td>
+<td valign="top" width="25%"><strong>Aktion (Dann)</strong><br>was am Ende passiert<br><img src="docs/palette-aktionen.png" alt="Palette: Aktion (Dann)" width="170"></td>
+</tr></table>
+
+<p>Ein Klick auf einen Baustein in der Palette legt ihn auf der Zeichenfläche ab.</p>
+<p>Die Palette zeigt nur Bausteine, die in deinem Home Assistant funktionieren. Ohne Rollladen gibt es z. B. keinen Rollladen-Baustein, ohne Companion App keine Push-Benachrichtigung, und der Alexa-Schalter braucht Home Assistant Cloud mit aktiviertem Alexa. Kommt ein passendes Gerät dazu, erscheint der Baustein von selbst.</p>
+<h3 id="23-zeichenfläche-canvas">2.3 Zeichenfläche (Canvas)</h3>
+<p><img src="docs/verbinden.png" alt="Bausteine verbinden"></p>
+<p><em>Die Bedingung ist ausgewählt: Die blaue Lauflinie führt hinein, die gelben führen über „Ja“ und „Nein“ hinaus.</em></p>
+<ul>
+<li>Bausteine lassen sich mit der Maus verschieben.</li>
+<li>
+<p>Jeder Baustein hat rechts einen kleinen Anschlusspunkt ("Ausgang"). Von dort
+  aus zu einem anderen Baustein ziehen, um eine Verbindung ("Wire") zu
+  erzeugen.</p>
+</li>
+<li>
+<p><strong>Bedingungs-Bausteine haben zwei Ausgänge</strong>: der obere steht für „Ja/trifft
+  zu“, der untere für „Nein/trifft nicht zu“. So lassen sich Wenn-Dann-Sonst-
+  Abläufe bauen.</p>
+</li>
+<li>
+<p>Mehrere Bausteine gleichzeitig markieren: Rahmen aufziehen oder mit
+  gedrückter Umschalttaste anklicken.</p>
+</li>
+<li>
+<p>Eine Verbindung löschen: auf die Linie klicken.</p>
+</li>
+<li>Verbindungen weichen Bausteinen aus. Beim ausgewählten Baustein zeigen Lauflinien die Richtung (blau = hinein, gelb = hinaus).</li>
+<li>Einen Baustein löschen: auswählen und Entf-/Rücktaste drücken, oder im
+  Einstellungsfeld rechts auf das Löschen-Symbol klicken.</li>
+</ul>
+<h3 id="24-einstellungsfeld-rechts">2.4 Einstellungsfeld (rechts)</h3>
+<p><img src="docs/einstellungen.png" alt="Einstellungen eines Bausteins"></p>
+<p>Sobald ein Baustein angeklickt wird, erscheinen hier seine Einstellungen
+(z. B. welcher Sensor, welcher Schwellenwert, welches Gerät). Pflichtfelder
+sind markiert; ohne sie lässt sich nicht deployen.</p>
+<p><strong>Mehrere Zweige:</strong> Gehen von einem Ausgang mehrere Verbindungen ab, laufen diese Zweige <strong>gleichzeitig</strong>. Soll etwas nacheinander passieren, hänge die Bausteine hintereinander.</p>
+<p><strong>Testfenster:</strong></p>
+<p><img alt="Testfenster: Auslöser und Bedingungen wählen" src="docs/test-dialog.png" /></p>
+<p><strong>Laufender Test:</strong></p>
+<p><img alt="Laufender Test mit Restzeiten, Weiter und Abbrechen" src="docs/test-running.png" /></p>
+<h3 id="25-simulieren-und-letzter-lauf">2.5 Simulieren und „Letzter Lauf“</h3>
+<p><strong>Simulieren:</strong> Ist ein Baustein ausgewählt, wird nur der Strang abgespielt, zu dem er gehört (sein Auslöser und dieser Zweig). Ist ein Auslöser ausgewählt, laufen alle seine Zweige. Ohne Auswahl wird alles abgespielt.</p>
+<p><strong>Letzter Lauf:</strong> zeigt das letzte echte Auslösen, ohne etwas zu schalten.</p>
+<p><img alt="Letzter Lauf" src="docs/last-run.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Anzeige</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>grüner Rand und grüne Linie</td>
+<td>wurde durchlaufen</td>
+</tr>
+<tr>
+<td>oranger Rand</td>
+<td>hier ging es nicht weiter (z. B. Bedingung nicht erfüllt)</td>
+</tr>
+<tr>
+<td>blass</td>
+<td>wurde nicht ausgeführt</td>
+</tr>
+</tbody>
+</table>
+<p>Im Bild hat der Bewegungsmelder ausgelöst, aber es war nicht dunkel genug. Ein zweiter Klick auf den Knopf zeigt wieder die normale Ansicht. Home Assistant hebt nur die letzten Läufe auf; direkt nach einem Neustart oder vor dem ersten Auslösen kann deshalb noch nichts vorhanden sein.</p>
+<h3 id="26-info-text-notiz-und-rahmen">2.6 Info-Text (Notiz und Rahmen)</h3>
+<p><img alt="Info-Text als Rahmen und Notiz" src="docs/info-text.png" /></p>
+<p>Der Baustein <strong>ℹ️ Info-Text</strong> ist eine reine Notiz. Er schaltet nichts, hat keine Anschlüsse und ändert am Deploy-Stand nichts.</p>
+<ul>
+<li><strong>Inhalt:</strong> rechts Überschrift, Text (mehrzeilig) und Hintergrundfarbe wählen. Der Haken <strong>Hintergrund durchsichtig</strong> macht beim Rahmen die Fläche unter dem Text durchsichtig; der Kopf mit Überschrift und Text bleibt in der gewählten Farbe.</li>
+<li><strong>Rahmen:</strong> an der rechten unteren Ecke über Bausteine aufziehen. So sieht man, was zusammengehört.</li>
+<li><strong>Rahmen verschieben:</strong> am Kopf oder Rand anfassen; die Bausteine darin wandern mit.</li>
+<li><strong>Einzelne Bausteine im Rahmen verschieben:</strong> Auswahlrechteck um sie ziehen. Der Rahmen wird nur mit markiert, wenn das Rechteck ihn ganz umschließt.</li>
+</ul>
+<hr />
+<h2 id="3-schritt-für-schritt-deinen-ersten-flow-erstellen">3. Schritt-für-Schritt: Deinen ersten Flow erstellen</h2>
+<p>Beispiel: „Wenn Bewegung im Flur erkannt wird UND es dunkel ist, schalte das
+Flurlicht ein, warte 5 Minuten, schalte es wieder aus.“</p>
+<ol>
+<li>
+<p>Auf <strong>„+ Neuer Flow“</strong> klicken und dem Flow oben im Textfeld einen
+   sprechenden Namen geben, z. B. „Flurlicht bei Bewegung“.</p>
+</li>
+<li>
+<p>In der Palette unter „Auslöser“ auf <strong>„Bewegung“</strong> klicken – der Baustein
+   erscheint auf der Zeichenfläche.</p>
+</li>
+<li>
+<p>Baustein anklicken, rechts im Feld den passenden Bewegungsmelder
+   auswählen.
+<img src="docs/schritt-1-ausloeser.png" alt="Schritt 1 bis 3: Auslöser gewählt"></p>
+</li>
+<li>
+<p>Unter „Bedingung“ auf <strong>„Ist es dunkel?“</strong> klicken, den Helligkeitssensor
+   auswählen und ggf. den Schwellenwert anpassen.</p>
+</li>
+<li>
+<p>Den Ausgang des Bewegungsmelder-Bausteins mit dem Bedingungsbaustein
+   verbinden (Linie ziehen).
+<img src="docs/schritt-2-bedingung.png" alt="Schritt 4 und 5: Bedingung verbunden"></p>
+</li>
+<li>
+<p>Unter „Aktion“ auf <strong>„Gerät schalten“</strong> klicken, das Flurlicht auswählen,
+   Aktion „Einschalten“.</p>
+</li>
+<li>
+<p>Den <strong>oberen</strong> (Ja-)Ausgang der Bedingung mit diesem Aktions-Baustein
+   verbinden.</p>
+</li>
+<li>
+<p>Optional: „Verzögerung“-Baustein (5 Minuten) und einen zweiten „Gerät
+   schalten“-Baustein (Ausschalten) hinzufügen und der Reihe nach verbinden.
+<img src="docs/schritt-3-fertig.png" alt="Schritt 6 bis 8: fertiger Flow"></p>
+</li>
+<li>
+<p>Auf <strong>„🔍 Simulieren“</strong> klicken, um zu prüfen, ob die Bedingung mit den
+   aktuellen Werten wie erwartet reagiert (schaltet noch nichts wirklich).
+<img src="docs/simulieren.png" alt="Ausgabe der Simulation"></p>
+</li>
+<li>
+<p>Auf <strong>„Deploy“</strong> klicken. Die Karte legt jetzt automatisch eine
+    Home-Assistant-Automation mit diesem Ablauf an.</p>
+</li>
+<li>
+<p>Mit <strong>„▶ Test“</strong> einmal probeweise wirklich auslösen.</p>
+</li>
+</ol>
+<p>Fertig – der Ablauf läuft ab sofort automatisch, sobald die echte Bewegung
+erkannt wird.</p>
+<hr />
+<h2 id="4-alle-bausteine-im-detail">4. Alle Bausteine im Detail</h2>
+<h3 id="41-auslöser-wenn--startet-einen-ablauf">4.1 Auslöser (Wenn) – startet einen Ablauf</h3>
+<p><img src="docs/bausteine-ausloeser.png" alt="Alle Auslöser"></p>
+<table>
+<thead>
+<tr>
+<th>Baustein</th>
+<th>Was er tut</th>
+<th>Wichtige Felder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🚶 <strong>Bewegung</strong></td>
+<td>Startet, wenn ein Bewegungs-/Präsenzmelder erkennt/nicht mehr erkennt</td>
+<td>Sensor, „erkannt“/„beendet“, Mindestdauer</td>
+</tr>
+<tr>
+<td>🔀 <strong>Zustand ändert sich</strong></td>
+<td>Startet bei einer beliebigen Zustandsänderung einer Entität</td>
+<td>Entität, optional Von/Nach-Zustand, Mindestdauer</td>
+</tr>
+<tr>
+<td>📈 <strong>Wert-Schwelle</strong></td>
+<td>Startet, wenn ein Zahlenwert eine Schwelle über-/unterschreitet</td>
+<td>Sensor, Über/Unter</td>
+</tr>
+<tr>
+<td>⏰ <strong>Uhrzeit</strong></td>
+<td>Startet täglich zu einer festen Uhrzeit</td>
+<td>Uhrzeit</td>
+</tr>
+<tr>
+<td>📅 <strong>Uhrzeit + Wochentag</strong></td>
+<td>Wie „Uhrzeit“, aber nur an gewählten Wochentagen</td>
+<td>Uhrzeit, Wochentage</td>
+</tr>
+<tr>
+<td>🌅 <strong>Sonne</strong></td>
+<td>Startet bei Sonnenauf-/-untergang (+ Versatz in Minuten)</td>
+<td>Ereignis, Versatz</td>
+</tr>
+<tr>
+<td>🔘 <strong>Taste/Fernbedienung</strong></td>
+<td>Startet bei einem Tastendruck-Ereignis (z. B. Zigbee-Fernbedienung)</td>
+<td>Event-Entität, Ereignistyp</td>
+</tr>
+<tr>
+<td>📍 <strong>Zone betreten/verlassen</strong></td>
+<td>Startet, wenn eine Person eine Zone betritt/verlässt (Standort)</td>
+<td>Person, Zone, Ereignis</td>
+</tr>
+<tr>
+<td>📆 <strong>Kalender-Ereignis</strong></td>
+<td>Startet, wenn ein Kalendertermin beginnt/endet (optional nur bei bestimmtem Titel)</td>
+<td>Kalender, Ereignis, Versatz, Titel-Filter</td>
+</tr>
+<tr>
+<td>🚀 <strong>Home Assistant startet</strong></td>
+<td>Startet einmalig beim Start von Home Assistant</td>
+<td>–</td>
+</tr>
+<tr>
+<td>🧱 <strong>Teilablauf (Start)</strong></td>
+<td>Macht die angehängten Aktionen zu einem wiederverwendbaren Skript „Teilablauf: <Name>“, das jeder Flow per <em>Skript ausführen</em> aufrufen kann</td>
+<td>Name</td>
+</tr>
+<tr>
+<td>🔛 <strong>Alexa-Schalter (An/Aus)</strong></td>
+<td>Hat <strong>zwei Ausgänge</strong>: „Ein“ (oben) für die Einschalt-Aktionen, „Aus“ (unten) für die Ausschalt-Aktionen. Siehe Kasten unten.</td>
+<td>Name für Alexa (z. B. „Leselampe“)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Ein Flow kann auch <strong>mehrere</strong> Auslöser-Bausteine gleichzeitig enthalten –
+jeder davon kann (unabhängig) denselben oder einen eigenen Ablauf
+auslösen.</p>
+<p>🔛 <strong>Alexa-Schalter (An/Aus):</strong> Verbinde den Ausgang <strong>„Ein“</strong> mit den Aktionen fürs Einschalten und <strong>„Aus“</strong> mit denen fürs Ausschalten (wer nur eine Richtung braucht, lässt den anderen frei). Beim Klick auf „Deploy“ legt FlowCraft <strong>automatisch</strong> einen echten <code>input_boolean</code>-Helfer mit dem eingegebenen Namen an, gibt <strong>nur diesen Helfer</strong> für Alexa frei (Alexa behandelt ihn als normalen Schalter, daher funktioniert „Alexa, schalte <strong>Leselampe an/aus</strong>“ nativ, ohne „aktiviere“) und baut im Hintergrund zwei Skripte sowie eine kleine Hilfs-Automation, die beim Umschalten des Helfers das passende Skript ausführt. Löschst du den Baustein (oder den ganzen Flow), werden Helfer, Skripte, Hilfs-Automation und Alexa-Freigabe automatisch wieder entfernt – es bleiben keine verwaisten Einträge zurück. Taucht ein neuer Schalter nach ein paar Minuten ausnahmsweise nicht bei Alexa auf, hilft einmalig „<strong>Alexa, entdecke Geräte neu</strong>“.</p>
+</blockquote>
+<p><strong>Alexa-Schalter</strong> mit seinen zwei Ausgängen:</p>
+<p><img src="docs/alexa-schalter.png" alt="Alexa-Schalter"></p>
+<h3 id="42-bedingungen-falls--lässt-den-ablauf-nur-unter-bestimmten-umständen-weiterlaufen">4.2 Bedingungen (Falls) – lässt den Ablauf nur unter bestimmten Umständen weiterlaufen</h3>
+<p><img src="docs/bausteine-bedingungen.png" alt="Alle Bedingungen"></p>
+<table>
+<thead>
+<tr>
+<th>Baustein</th>
+<th>Was er prüft</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🌙 <strong>Ist es dunkel?</strong></td>
+<td>Helligkeitssensor unter Schwellenwert (mit Sonnenhöhe als Ausweich-Logik, falls Sensor mal ausfällt)</td>
+</tr>
+<tr>
+<td>❓ <strong>Zustand ist</strong></td>
+<td>Entität hat einen bestimmten Zustand (mehrere Werte mit Komma möglich); optional „seit mindestens N Minuten“</td>
+</tr>
+<tr>
+<td>🔢 <strong>Wert-Vergleich</strong></td>
+<td>Zahlenwert/Attribut liegt über/unter einer Schwelle</td>
+</tr>
+<tr>
+<td>☀️ <strong>Sonnenstand</strong></td>
+<td>Aktuelle Zeit liegt vor/nach Sonnenauf-/-untergang (± Versatz)</td>
+</tr>
+<tr>
+<td>🕒 <strong>Zeitfenster</strong></td>
+<td>Aktuelle Uhrzeit liegt zwischen zwei Uhrzeiten</td>
+</tr>
+<tr>
+<td>📅 <strong>Wochentag</strong></td>
+<td>Heute ist einer der gewählten Wochentage</td>
+</tr>
+<tr>
+<td>📍 <strong>Zone ist</strong></td>
+<td>Eine Person befindet sich aktuell in einer bestimmten Zone</td>
+</tr>
+<tr>
+<td>🔗 <strong>UND/ODER</strong></td>
+<td>Verknüpft bis zu 4 Entität/Zustand-Paare wahlweise mit UND oder ODER</td>
+</tr>
+<tr>
+<td>🧩 <strong>Vorlage (Template)</strong></td>
+<td>Für Fortgeschrittene: eigene Jinja-Vorlage, die wahr/falsch ergeben muss</td>
+</tr>
+</tbody>
+</table>
+<p>Jede Bedingung hat <strong>zwei Ausgänge</strong>: oben = „trifft zu“, unten = „trifft
+nicht zu“. Wird nur der obere Ausgang verbunden, passiert im Falle „Nein“
+einfach nichts.</p>
+<h3 id="43-aktionen-dann--was-tatsächlich-passiert">4.3 Aktionen (Dann) – was tatsächlich passiert</h3>
+<p><img src="docs/bausteine-aktionen.png" alt="Alle Aktionen"></p>
+<table>
+<thead>
+<tr>
+<th>Baustein</th>
+<th>Was er tut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>💡 <strong>Gerät schalten</strong></td>
+<td>Schaltet Licht/Schalter/etc. ein/aus/um (bei Licht optional Helligkeit in %)</td>
+</tr>
+<tr>
+<td>💡 <strong>Mehrere Geräte schalten</strong></td>
+<td>Schaltet mehrere Geräte gleichzeitig mit derselben Aktion; der Node wächst mit der Anzahl der Geräte; je Gerät eigene Aktion möglich (an/aus/um, Helligkeit), jedes mit Ist-Zustand</td>
+</tr>
+<tr>
+<td>⏳ <strong>Verzögerung</strong></td>
+<td>Wartet die angegebene Zeit, bevor es weitergeht</td>
+</tr>
+<tr>
+<td>🔔 <strong>Benachrichtigung</strong></td>
+<td>Ruft einen beliebigen Benachrichtigungsdienst auf (Standard: HA-eigene „persistent_notification“)</td>
+</tr>
+<tr>
+<td>🎚️ <strong>Wert setzen</strong></td>
+<td>Setzt einen Helferwert (input_number, input_text, input_select, input_boolean, number)</td>
+</tr>
+<tr>
+<td>🎬 <strong>Szene aktivieren</strong></td>
+<td>Aktiviert eine bereits in HA angelegte Szene</td>
+</tr>
+<tr>
+<td>📜 <strong>Skript ausführen</strong></td>
+<td>Startet ein bereits vorhandenes HA-Skript; wahlweise mit Warten bis es fertig ist (z. B. bei Teilabläufen)</td>
+</tr>
+<tr>
+<td>🪟 <strong>Rollladen/Cover</strong></td>
+<td>Öffnen/Schließen/Stopp/Position setzen für Rollläden, Markisen etc.</td>
+</tr>
+<tr>
+<td>📱 <strong>Push-Benachrichtigung</strong></td>
+<td>Schickt eine Push-Nachricht an ein Smartphone mit Home-Assistant-App</td>
+</tr>
+<tr>
+<td>🔁 <strong>Wiederholen</strong></td>
+<td>Wiederholt alle danach angeschlossenen Aktionen X-mal</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mehrere Geräte schalten:</strong> je Gerät eine eigene Aktion und ein eigener Ausgang.</p>
+<p><img src="docs/mehrere-geraete.png" alt="Mehrere Geräte schalten"></p>
+<hr />
+<h2 id="5-mehrere-flows-aktivierendeaktivieren-löschen">5. Mehrere Flows, aktivieren/deaktivieren, löschen</h2>
+<ul>
+<li>
+<p>Jeder Flow entspricht später <strong>einer</strong> HA-Automation (beim Alexa-Schalter: zwei
+  Skripte plus Helfer). Du kannst beliebig viele Flows anlegen und im
+  Dropdown oben zwischen ihnen wechseln.</p>
+</li>
+<li>
+<p>Die Checkbox <strong>„aktiv“</strong> entspricht dem Ein/Aus-Schalter der Automation in
+  Home Assistant – ein inaktiver Flow wird zwar deployt, aber nicht
+  ausgeführt.</p>
+</li>
+<li>
+<p><strong>„Flow löschen“</strong> entfernt sowohl den Flow in der Karte als auch die
+  dazugehörige Automation bzw. beim Alexa-Schalter Helfer, Skripte und Hilfs-Automation in Home Assistant (falls
+  bereits deployt).</p>
+</li>
+<li>
+<p>Änderungen an einem Flow werden automatisch zwischengespeichert, sobald du
+  etwas änderst – erst <strong>„Deploy“</strong> überträgt sie aber tatsächlich als
+  Automation/Skript nach Home Assistant.</p>
+</li>
+</ul>
+<hr />
+<h2 id="6-der-integrationen-filter">6. Der „Integrationen“-Filter</h2>
+<p><img src="docs/integrationen.png" alt="Integrationen-Filter" width="400"></p>
+<p>Über <strong>„⚙ Integrationen“</strong> legst du fest, aus welchen HA-Integrationen
+Entitäten in den Auswahlfeldern (z. B. „Bewegungsmelder“, „Gerät schalten“)
+angeboten werden. Das ist reine Komfortfunktion, damit die Listen nicht mit
+hunderten Entitäten überladen sind. Standardmäßig sind gängige Integrationen
+vorausgewählt (Matter, Homematic(IP) Local); du kannst hier weitere ein-
+oder ausblenden oder gezielt suchen. Diese Auswahl schaltet <strong>nichts
+technisch ab</strong> – sie blendet nur Einträge in den Dropdown-Listen aus/ein.</p>
+<hr />
+<h2 id="7-tastenkürzel">7. Tastenkürzel</h2>
+<table>
+<thead>
+<tr>
+<th>Kürzel</th>
+<th>Wirkung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strg/Cmd + Z</td>
+<td>Rückgängig</td>
+</tr>
+<tr>
+<td>Strg + Mausrad</td>
+<td>Vergrößern/verkleinern</td>
+</tr>
+<tr>
+<td>Strg/Cmd + C</td>
+<td>Ausgewählte Bausteine kopieren</td>
+</tr>
+<tr>
+<td>Strg/Cmd + V</td>
+<td>Einfügen</td>
+</tr>
+<tr>
+<td>Entf / Rücktaste</td>
+<td>Ausgewählte Bausteine löschen (bei Fokus auf der Zeichenfläche)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8-was-muss-in-home-assistant-zusätzlich-installierteingerichtet-sein">8. Was muss in Home Assistant zusätzlich installiert/eingerichtet sein?</h2>
+<p>Die Karte selbst benötigt außer der Installation (siehe <a href="guide.html">README.md</a>)
+<strong>nichts zusätzlich</strong> (zum Deployen und für „Letzter Lauf“ brauchst du ein Administrator-Konto) – sie nutzt nur Bordmittel von Home Assistant
+(Automationen, Skripte, die Entity-Registry). Für <strong>einzelne Bausteine</strong>
+brauchst du aber die passende Integration/Hardware, sonst gibt es dafür
+einfach keine auswählbaren Entitäten:</p>
+<table>
+<thead>
+<tr>
+<th>Baustein(e)</th>
+<th>Voraussetzung in Home Assistant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bewegung, Zustand ändert sich, Wert-Schwelle, Wert-Vergleich, Ist es dunkel?</td>
+<td>Ein Sensor/binary_sensor der jeweiligen <code>device_class</code> (motion/occupancy/presence bzw. illuminance) – kommt üblicherweise über Zigbee (ZHA/Zigbee2MQTT/deCONZ), Z-Wave, WLAN-Geräte, Shelly, o. ä.</td>
+</tr>
+<tr>
+<td>Gerät schalten</td>
+<td>Ein schaltbares Gerät (<code>light</code>, <code>switch</code>, <code>fan</code>, <code>climate</code> …) über eine beliebige Integration</td>
+</tr>
+<tr>
+<td>Rollladen/Cover</td>
+<td>Ein <code>cover</code>-Gerät (Rollladen-/Markisenaktor) über die jeweilige Integration</td>
+</tr>
+<tr>
+<td>Zone betreten/verlassen, Zone ist</td>
+<td>Mindestens eine <strong>Person</strong> (<code>person.*</code>) mit aktivierter Standortverfolgung (Home-Assistant-App auf dem Handy oder ein Geräte-Tracker) sowie mindestens eine <strong>Zone</strong> (<code>zone.*</code>, „Zuhause“ ist immer vorhanden)</td>
+</tr>
+<tr>
+<td>Kalender-Ereignis</td>
+<td>Eine Kalender-Integration (z. B. „Google Kalender“, CalDAV, lokaler Kalender) muss eingebunden sein, damit <code>calendar.*</code>-Entitäten existieren</td>
+</tr>
+<tr>
+<td>Szene aktivieren</td>
+<td>Mindestens eine in HA angelegte Szene (<code>scene.*</code>)</td>
+</tr>
+<tr>
+<td>Skript ausführen</td>
+<td>Mindestens ein bereits vorhandenes Skript (<code>script.*</code>)</td>
+</tr>
+<tr>
+<td>Push-Benachrichtigung</td>
+<td>Die Home-Assistant-Companion-App auf mindestens einem Smartphone, verbunden mit deiner HA-Instanz (liefert die <code>notify.mobile_app_…</code>-Dienste)</td>
+</tr>
+<tr>
+<td>Wert setzen</td>
+<td>Ein passender Helfer (<code>input_number</code>, <code>input_text</code>, <code>input_select</code>, <code>input_boolean</code>) oder eine <code>number</code>-Entität – Helfer legst du unter „Einstellungen → Geräte &amp; Dienste → Helfer“ an</td>
+</tr>
+<tr>
+<td><strong>Alexa-Schalter (An/Aus)</strong></td>
+<td>Home Assistant muss mit Alexa verbunden sein, am einfachsten über <strong>Home Assistant Cloud (Nabu Casa)</strong>. Den Schalter-Helfer legt FlowCraft selbst an und gibt ihn bei jedem Deploy automatisch für Alexa frei; er taucht danach normalerweise von selbst bei Alexa auf. Alternativ die manuelle <strong>Alexa Smart Home Skill</strong> (ohne Nabu Casa, technisch aufwendiger).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Kurz gesagt:</strong> Fehlt die passende Integration/Hardware für einen
+Baustein, wird er in der Palette gar nicht erst angezeigt.</p>
+<hr />
+<h2 id="9-fehlerbehebung">9. Fehlerbehebung</h2>
+<table>
+<thead>
+<tr>
+<th>Meldung/Situation</th>
+<th>Bedeutung</th>
+<th>Lösung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>„Kein Auslöser ist mit einer Aktion verbunden“</td>
+<td>Es führt keine durchgehende Verbindung von einem Auslöser zu einer Aktion</td>
+<td>Bausteine per Linie verbinden</td>
+</tr>
+<tr>
+<td>„Schleife im Flow bei …“</td>
+<td>Verbindungen bilden einen Kreis (A → B → A)</td>
+<td>Verbindung entfernen, die den Kreis schließt</td>
+</tr>
+<tr>
+<td>„… veraltete(r) Node(s) mit unbekanntem Typ entfernt“</td>
+<td>Ein früher genutzter Bausteintyp wurde inzwischen aus der Karte entfernt</td>
+<td>Betroffenen Teil des Flows neu aufbauen</td>
+</tr>
+<tr>
+<td>„Deploy fehlgeschlagen: …“</td>
+<td>Home Assistant hat die Automation/das Skript abgelehnt (meist ungültige Entität)</td>
+<td>Fehlermeldung lesen, betroffenes Feld prüfen</td>
+</tr>
+<tr>
+<td>„Fuer diesen Flow ist noch kein Lauf gespeichert“</td>
+<td>Der Flow wurde noch nicht ausgelöst oder Home Assistant hat den Lauf nicht mehr</td>
+<td>Flow einmal auslösen und erneut klicken</td>
+</tr>
+<tr>
+<td>„Bitte zuerst Deploy klicken …“ (bei „Test“)</td>
+<td>Der Flow wurde noch nicht deployt</td>
+<td>Erst „Deploy“, dann „Test“</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="installation">Installation</h2>
+<p>Siehe <a href="README.md#installation">README.md</a> (HACS oder manuell) – kurz
+zusammengefasst: über HACS als benutzerdefiniertes Repository (Typ „Dashboard“)
+hinzufügen, dann die Karte <code>custom:flowcraft-editor</code> auf einem Dashboard
+einbinden.</p>
+<h2 id="sprache-und-gemeinsame-flows">Sprache und gemeinsame Flows</h2>
+<p>Die Oberfläche richtet sich nach der Sprache in Home Assistant: Deutsch, sonst Englisch.
+Alle Administratoren sehen dieselben Flows. Vorhandene Flows jedes Admins werden beim
+ersten Öffnen einmal übernommen. Ältere HA-Versionen ohne diesen Speicher behalten die
+Flows je Benutzer.</p>
+<h2 id="kontakt">Kontakt</h2>
+<p>Fragen und Fehlermeldungen bitte als <a href="https://github.com/robine2006/ha-flowcraft/issues">GitHub-Issue</a>.</p>
+<hr />
+<p><em>Diese Anleitung bezieht sich auf FlowCraft Version 0.9.72. Bei neuen
+Versionen mit neuen Bausteinen oder Funktionen wird sie entsprechend
+aktualisiert. Änderungen siehe <a href="CHANGELOG.md">CHANGELOG.md</a>.</em></p></main></body></html>

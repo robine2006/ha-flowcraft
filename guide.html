@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<!-- Version: 0.9.72 (2026-12-29 07:22 UTC) - HTML version of README.md -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlowCraft – Guide</title><style>
+:root{--bg:#fff;--fg:#1d1f23;--mut:#666;--line:#e3e5e8;--soft:#f5f6f7;--acc:#2e7d32}
+@media (prefers-color-scheme:dark){:root{--bg:#16181b;--fg:#e6e7ea;--mut:#9aa0a8;--line:#2c3036;--soft:#1f2226;--acc:#66bb6a}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);display:flex}
+td img{box-shadow:none}
+
+nav{position:sticky;top:0;height:100vh;overflow:auto;width:290px;flex:none;padding:20px 16px;border-right:1px solid var(--line);background:var(--soft);font-size:14px}
+nav ul{list-style:none;margin:0;padding-left:12px}nav>div>ul{padding:0}nav li{margin:4px 0}nav a{color:var(--fg);text-decoration:none}nav a:hover{color:var(--acc)}
+nav .lang{display:block;margin-bottom:14px;font-weight:600;color:var(--acc)}
+main{flex:1;min-width:0;max-width:900px;margin:0 auto;padding:32px 36px 80px}
+h1{margin-top:0;font-size:34px}h2{margin-top:48px;padding-bottom:6px;border-bottom:2px solid var(--acc)}h3{margin-top:32px}
+a{color:var(--acc)}img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.18);margin:8px 0}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--soft)}
+code{background:var(--soft);padding:2px 5px;border-radius:4px;font-size:.9em}pre{background:var(--soft);padding:14px;border-radius:8px;overflow:auto}pre code{padding:0}
+blockquote{margin:16px 0;padding:8px 16px;border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+@media (max-width:800px){body{display:block}nav{position:static;width:auto;height:auto;max-height:45vh}main{padding:20px}}
+</style></head>
+<body><nav><a class="lang" href="anleitung.html">Deutsche Anleitung</a><strong>Contents</strong><div class="toc">
+<ul>
+<li><a href="#features">Features</a></li>
+<li><a href="#installation">Installation</a><ul>
+<li><a href="#hacs-recommended">HACS (recommended)</a></li>
+<li><a href="#manual">Manual</a></li>
+</ul>
+</li>
+<li><a href="#adding-the-card">Adding the card</a></li>
+<li><a href="#usage">Usage</a><ul>
+<li><a href="#info-text-notes-and-frames">Info text (notes and frames)</a></li>
+<li><a href="#last-real-run">Last real run</a></li>
+<li><a href="#testing-a-deployed-flow">Testing a deployed flow</a></li>
+<li><a href="#triggers-wenn">Triggers ("Wenn")</a></li>
+<li><a href="#conditions-falls">Conditions ("Falls")</a></li>
+<li><a href="#actions-dann">Actions ("Dann")</a></li>
+<li><a href="#optional-filtering-by-integration">Optional: filtering by integration</a></li>
+<li><a href="#keyboard-shortcuts">Keyboard shortcuts</a></li>
+<li><a href="#prerequisites-per-node-type">Prerequisites per node type</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+<li><a href="#how-it-works">How it works</a></li>
+<li><a href="#contributing">Contributing</a></li>
+<li><a href="#contact">Contact</a></li>
+<li><a href="#license">License</a></li>
+</ul>
+</div>
+</nav><main><h1 id="flowcraft">FlowCraft</h1>
+<p><img alt="FlowCraft editor" src="docs/editor.png" /></p>
+<p>A visual, Node-RED-style flow editor for Home Assistant, built as a single Lovelace custom card. Design your automation logic on a canvas — drag triggers, conditions and actions, wire them together — and FlowCraft compiles it into a native Home Assistant automation (or, for Alexa switches, native HA scripts plus a helper). No YAML required, and nothing runs through a separate add-on: the compiled result is a plain automation/script that lives entirely in your own Home Assistant configuration.</p>
+<h2 id="features">Features</h2>
+<blockquote>
+<p>The user interface follows your Home Assistant language: German, or English for every other language.</p>
+<p>Flows are shared between all administrators (stored in Home Assistant; older versions without this storage keep them per user).</p>
+</blockquote>
+<ul>
+<li>Drag-and-drop canvas: triggers (Wenn) → conditions (Falls) → actions (Dann)</li>
+<li>Compiles directly to native HA automations/scripts — no proxy service, no YAML editing</li>
+<li>Built-in simulator: step through your flow's logic against your current entity states, without touching any device. With a node selected, only the strand it belongs to is played</li>
+<li>Last real run: see on the canvas which path the flow actually took and where it stopped</li>
+<li>Zoom (buttons or Ctrl + mouse wheel), fit-to-screen and one-click tidy up</li>
+<li>One-click test run of an already-deployed flow</li>
+<li>Integration filter: choose which integrations' entities show up in the pickers, so large installations stay manageable</li>
+<li>Copy/paste, multi-select, undo (Ctrl+Z/C/V)</li>
+<li>Alexa switch: a dedicated trigger with an "On" and an "Off" output — say "Alexa, turn <name> on/off" natively, no "activate" needed</li>
+<li>Automatic detection of which node types are usable, based on what entities/integrations your installation actually has</li>
+</ul>
+<h2 id="installation">Installation</h2>
+<h3 id="hacs-recommended">HACS (recommended)</h3>
+<ol>
+<li>In Home Assistant, open <strong>HACS</strong>.</li>
+<li>Click the three-dot menu → <strong>Custom repositories</strong>.</li>
+<li>Add <code>https://github.com/robine2006/ha-flowcraft</code>, type <strong>Dashboard</strong>.</li>
+<li>Find <strong>FlowCraft</strong> in the list and install it.</li>
+<li>Add the resource under <strong>Settings → Dashboards → ⋮ → Resources</strong> if it wasn't added automatically (<code>/hacsfiles/ha-flowcraft/flowcraft.js</code>, type: JavaScript Module).</li>
+</ol>
+<h3 id="manual">Manual</h3>
+<ol>
+<li>Copy <code>flowcraft.js</code> into your <code>config/www/</code> folder.</li>
+<li>Go to <strong>Settings → Dashboards → ⋮ → Resources</strong> and add <code>/local/flowcraft.js</code> as a <strong>JavaScript Module</strong>.</li>
+<li>Reload your browser.</li>
+</ol>
+<h2 id="adding-the-card">Adding the card</h2>
+<p>Add a card of type <code>custom:flowcraft-editor</code> to any dashboard, e.g. via YAML:</p>
+<pre><code class="language-yaml">type: custom:flowcraft-editor
+</code></pre>
+<p>The card takes up the full available height and needs no further configuration — everything (your flows, your integration filter) is stored per Home Assistant user.</p>
+<h2 id="usage">Usage</h2>
+<p><img src="docs/werkzeugleiste.png" alt="Toolbar"></p>
+<p><img src="docs/verbinden.png" alt="Connecting nodes"></p>
+<p><img src="docs/einstellungen.png" alt="Node settings"></p>
+<ol>
+<li>Click <strong>+ Neuer Flow</strong> to create a flow, give it a name.</li>
+<li>Add a trigger from the left palette (e.g. "Bewegung" for a motion sensor), then a condition and/or action, and connect them by dragging from the round output port to the next node's input port.</li>
+<li>Click a node to edit its settings in the right-hand inspector panel.</li>
+<li>Click <strong>🔍 Simulieren</strong> to dry-run the logic against your current entity states (nothing is actually sent to any device).</li>
+<li>Click <strong>Deploy</strong> to compile and push the flow as a real Home Assistant automation (or script, for a voice-command trigger).</li>
+</ol>
+<h3 id="info-text-notes-and-frames">Info text (notes and frames)</h3>
+<p><img alt="Info text as frame and note" src="docs/info-text.png" /></p>
+<p>The <strong>Info-Text</strong> node (palette group "Notiz") is a pure note: no ports, it switches nothing and does not mark the flow as changed. Pick a title, multi-line text and a background colour; the checkbox "Hintergrund durchsichtig" makes the area of a frame below the text transparent; the header with title and text keeps the chosen colour. Drag its lower right corner to turn it into a frame around nodes; moving the frame by its header or border moves the nodes inside.</p>
+<h3 id="last-real-run">Last real run</h3>
+<p><strong>🕘 Letzter Lauf</strong> reads the most recent trace from Home Assistant and marks it on the canvas: green = executed, orange = it stopped here (for example a condition was not met), faded = not executed. Click again to return to the normal view. Nothing is switched. Requires an administrator account.</p>
+<p><img alt="Last real run" src="docs/last-run.png" /></p>
+<p><strong>Branches:</strong> several wires from the same output run <strong>at the same time</strong>. To do things one after another, chain the nodes.</p>
+<h3 id="testing-a-deployed-flow">Testing a deployed flow</h3>
+<p><strong>▶ Test</strong> runs the flow once for real and shows it live (an orange banner with the elapsed time stays on the canvas while it runs): the current node blinks, finished nodes turn green, delays show the remaining time (administrator account required). Clicking the empty canvas removes the markings.</p>
+<p>The banner has <strong>✖ Cancel</strong> (devices already switched stay as they are) and, during a delay, <strong>⏭ Continue</strong> to skip the waiting time. Flows with a delay are therefore always tested with a temporary automation from the current canvas (no deploy needed, weekday and title filters of the trigger are skipped).</p>
+<p><strong>Test settings:</strong> if the flow has conditions or several triggers, <strong>▶ Test</strong> opens a small window. Choose the trigger and set each condition to <em>check for real</em>, <em>treat as met</em> or <em>treat as not met</em> (its current result is shown). With such settings FlowCraft creates a temporary automation from the current canvas (no deploy needed) and deletes it afterwards. The deployed automation stays unchanged, the trigger's weekday and title filters are skipped, and devices are really switched.</p>
+<p><img alt="Test window: choose trigger and conditions" src="docs/test-dialog-en.png" /></p>
+<p><img alt="Running test with remaining times, Continue and Cancel" src="docs/test-running-en.png" /></p>
+<h3 id="triggers-wenn">Triggers ("Wenn")</h3>
+<p><img src="docs/bausteine-ausloeser.png" alt="All triggers"></p>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>What it does</th>
+<th>Key fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🚶 Motion</td>
+<td>Fires when a motion/occupancy/presence sensor turns on/off</td>
+<td>sensor, on/off, minimum duration</td>
+</tr>
+<tr>
+<td>🔀 State changes</td>
+<td>Fires on any state change of an entity</td>
+<td>entity, optional from/to state, minimum duration</td>
+</tr>
+<tr>
+<td>📈 Numeric threshold</td>
+<td>Fires when a numeric value crosses above/below a threshold</td>
+<td>sensor, above/below</td>
+</tr>
+<tr>
+<td>⏰ Time</td>
+<td>Fires daily at a fixed time</td>
+<td>time</td>
+</tr>
+<tr>
+<td>📅 Time + weekday</td>
+<td>Like Time, but only on selected weekdays</td>
+<td>time, weekdays</td>
+</tr>
+<tr>
+<td>🌅 Sun</td>
+<td>Fires at sunrise/sunset (± offset in minutes)</td>
+<td>event, offset</td>
+</tr>
+<tr>
+<td>🔘 Button/remote</td>
+<td>Fires on a button-press event entity (e.g. a Zigbee remote)</td>
+<td>event entity, event type (lists what that entity really sends)</td>
+</tr>
+<tr>
+<td>📍 Zone enter/leave</td>
+<td>Fires when a person enters/leaves a zone</td>
+<td>person, zone, event</td>
+</tr>
+<tr>
+<td>📆 Calendar event</td>
+<td>Fires when a calendar event starts/ends (optionally filtered by title)</td>
+<td>calendar, event, offset, title filter</td>
+</tr>
+<tr>
+<td>🚀 Home Assistant start</td>
+<td>Fires once when Home Assistant starts</td>
+<td>–</td>
+</tr>
+<tr>
+<td>🧱 Sub-flow (start)</td>
+<td>Turns the connected actions into a reusable script "Sub-flow: <name>" that any flow can call with <em>Run script</em></td>
+<td>name</td>
+</tr>
+<tr>
+<td>🔛 Alexa switch (On/Off)</td>
+<td>Two outputs: <strong>On</strong> (top) holds the actions for switching on, <strong>Off</strong> (bottom) the actions for switching off. See the note below.</td>
+<td>name for Alexa (e.g. "Morning light")</td>
+</tr>
+</tbody>
+</table>
+<p>A flow can contain several trigger nodes at once — each fires the flow (or its own branch) independently.</p>
+<blockquote>
+<p>🔛 <strong>Alexa switch (On/Off).</strong> Connect the <strong>On</strong> output to the actions that should run when switched on, and the <strong>Off</strong> output to the ones for switching off (leave one empty if you only need one direction). On deploy FlowCraft automatically creates a real <code>input_boolean</code> helper with that name, exposes <strong>only the helper</strong> to Alexa (Alexa treats it as a normal switch, so "Alexa, turn Morning light on/off" works natively), and builds two scripts plus a small helper automation that runs the matching script when the helper toggles. Deleting the node or the flow removes the helper, scripts, automation and the Alexa exposure again. If a newly created switch does not show up in Alexa after a few minutes, say "Alexa, discover devices" once.</p>
+</blockquote>
+<p><img src="docs/alexa-schalter.png" alt="Alexa switch"></p>
+<h3 id="conditions-falls">Conditions ("Falls")</h3>
+<p><img src="docs/bausteine-bedingungen.png" alt="All conditions"></p>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>What it checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🌙 Is it dark?</td>
+<td>Illuminance sensor below a threshold (with sun elevation as a fallback if the sensor is unavailable)</td>
+</tr>
+<tr>
+<td>❓ State is</td>
+<td>Entity has a given state (comma-separated list for multiple); optional "for at least N minutes"</td>
+</tr>
+<tr>
+<td>🔢 Numeric comparison</td>
+<td>A numeric value/attribute is above/below a threshold</td>
+</tr>
+<tr>
+<td>☀️ Sun position</td>
+<td>Current time is before/after sunrise/sunset (± offset)</td>
+</tr>
+<tr>
+<td>🕒 Time window</td>
+<td>Current time is between two times</td>
+</tr>
+<tr>
+<td>📅 Weekday</td>
+<td>Today is one of the selected weekdays</td>
+</tr>
+<tr>
+<td>📍 Zone is</td>
+<td>A person is currently in a given zone</td>
+</tr>
+<tr>
+<td>🔗 AND/OR</td>
+<td>Combines up to 4 entity/state pairs with AND or OR</td>
+</tr>
+<tr>
+<td>🧩 Template</td>
+<td>Advanced: a custom Jinja template that must evaluate to true/false</td>
+</tr>
+</tbody>
+</table>
+<p>Every condition has two outputs: top = "yes", bottom = "no". Leave the bottom output unconnected and nothing happens on "no".</p>
+<h3 id="actions-dann">Actions ("Dann")</h3>
+<p><img src="docs/bausteine-aktionen.png" alt="All actions"></p>
+<p><img src="docs/mehrere-geraete.png" alt="Switch several devices"></p>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>💡 Device on/off/toggle</td>
+<td>Switches a light/switch/etc. on, off or toggles it (optional brightness % for lights)</td>
+</tr>
+<tr>
+<td>💡 Switch several devices</td>
+<td>Switches several devices at once with the same action; the node grows with the number of devices; each device can have its own action (on/off/toggle, brightness) and shows its live state</td>
+</tr>
+<tr>
+<td>⏳ Delay</td>
+<td>Waits the given time before continuing</td>
+</tr>
+<tr>
+<td>🔔 Notification</td>
+<td>Calls any notification service (default: HA's built-in <code>persistent_notification</code>)</td>
+</tr>
+<tr>
+<td>🎚️ Set value</td>
+<td>Sets a helper value (<code>input_number</code>, <code>input_text</code>, <code>input_select</code>, <code>input_boolean</code>, <code>number</code>)</td>
+</tr>
+<tr>
+<td>🎬 Activate scene</td>
+<td>Activates an existing HA scene</td>
+</tr>
+<tr>
+<td>📜 Run script</td>
+<td>Runs an existing HA script; optionally waits until it has finished (e.g. for sub-flows)</td>
+</tr>
+<tr>
+<td>🪟 Cover</td>
+<td>Open/close/stop/set position for covers (blinds, awnings, etc.)</td>
+</tr>
+<tr>
+<td>📱 Push notification</td>
+<td>Sends a push notification to a phone running the Home Assistant Companion App</td>
+</tr>
+<tr>
+<td>🔁 Repeat</td>
+<td>Repeats everything downstream N times</td>
+</tr>
+</tbody>
+</table>
+<h3 id="optional-filtering-by-integration">Optional: filtering by integration</h3>
+<p><img src="docs/integrationen.png" alt="Integration filter" width="400"></p>
+<p>Click <strong>⚙ Integrationen</strong> to choose which of your installed integrations should populate the entity pickers. Useful on larger installations where you only want to build flows against certain devices. This is a display-only filter — it doesn't disable anything, it just narrows the dropdown lists.</p>
+<h3 id="keyboard-shortcuts">Keyboard shortcuts</h3>
+<table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl/Cmd + Z</td>
+<td>Undo</td>
+</tr>
+<tr>
+<td>Ctrl + mouse wheel</td>
+<td>Zoom</td>
+</tr>
+<tr>
+<td>Ctrl/Cmd + C</td>
+<td>Copy selected nodes</td>
+</tr>
+<tr>
+<td>Ctrl/Cmd + V</td>
+<td>Paste</td>
+</tr>
+<tr>
+<td>Delete / Backspace</td>
+<td>Delete selected nodes (canvas focused)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="prerequisites-per-node-type">Prerequisites per node type</h3>
+<p>FlowCraft itself needs nothing beyond installation — it only uses Home Assistant's own building blocks (automations, scripts, the entity registry). Individual nodes, though, need the matching integration/hardware, otherwise their entity picker simply stays empty:</p>
+<table>
+<thead>
+<tr>
+<th>Node(s)</th>
+<th>Requirement in Home Assistant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Motion, State changes, Numeric threshold, Numeric comparison, Is it dark?</td>
+<td>A sensor/binary_sensor with the matching <code>device_class</code> (motion/occupancy/presence or illuminance) — typically via Zigbee (ZHA/Zigbee2MQTT/deCONZ), Z-Wave, Wi-Fi devices, Shelly, etc.</td>
+</tr>
+<tr>
+<td>Device on/off/toggle</td>
+<td>A controllable entity (<code>light</code>, <code>switch</code>, <code>fan</code>, <code>climate</code>, …) via any integration</td>
+</tr>
+<tr>
+<td>Cover</td>
+<td>A <code>cover</code> entity via the relevant integration</td>
+</tr>
+<tr>
+<td>Zone enter/leave, Zone is</td>
+<td>At least one <strong>person</strong> (<code>person.*</code>) with location tracking enabled (the Home Assistant Companion App or a device tracker), and at least one <strong>zone</strong> (<code>zone.*</code> — "home" always exists)</td>
+</tr>
+<tr>
+<td>Calendar event</td>
+<td>A calendar integration (e.g. Google Calendar, CalDAV, local calendar) so <code>calendar.*</code> entities exist</td>
+</tr>
+<tr>
+<td>Activate scene</td>
+<td>At least one scene (<code>scene.*</code>) already created in HA</td>
+</tr>
+<tr>
+<td>Run script</td>
+<td>At least one existing script (<code>script.*</code>)</td>
+</tr>
+<tr>
+<td>Push notification</td>
+<td>The Home Assistant Companion App on at least one phone, connected to your instance (provides the <code>notify.mobile_app_…</code> services)</td>
+</tr>
+<tr>
+<td>Set value</td>
+<td>A matching helper (<code>input_number</code>, <code>input_text</code>, <code>input_select</code>, <code>input_boolean</code>) or a <code>number</code> entity — create helpers under Settings → Devices &amp; Services → Helpers</td>
+</tr>
+<tr>
+<td>Alexa switch</td>
+<td>Home Assistant connected to Alexa, most easily via <strong>Home Assistant Cloud (Nabu Casa)</strong>. FlowCraft creates the helper and exposes it to Alexa automatically on every deploy.</td>
+</tr>
+</tbody>
+</table>
+<p>If the required integration/hardware is missing, the affected node is not shown in the palette at all. It appears by itself once a matching device is added. Settings the selected device does not support (brightness, cover actions) are hidden too.</p>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<table>
+<thead>
+<tr>
+<th>Message/situation</th>
+<th>Meaning</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Kein Auslöser ist mit einer Aktion verbunden"</td>
+<td>No unbroken connection from a trigger to an action</td>
+<td>Wire the nodes together</td>
+</tr>
+<tr>
+<td>"Schleife im Flow bei …"</td>
+<td>The wires form a cycle (A → B → A)</td>
+<td>Remove the connection that closes the loop</td>
+</tr>
+<tr>
+<td>"… veraltete(r) Node(s) mit unbekanntem Typ entfernt"</td>
+<td>A node type used previously no longer exists in the card</td>
+<td>Rebuild the affected part of the flow</td>
+</tr>
+<tr>
+<td>"Deploy fehlgeschlagen: …"</td>
+<td>Home Assistant rejected the automation/script (usually an invalid entity)</td>
+<td>Read the error message, check the field it points to</td>
+</tr>
+<tr>
+<td>"Bitte zuerst Deploy klicken …" (on Test)</td>
+<td>The flow hasn't been deployed yet</td>
+<td>Deploy first, then Test</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-it-works">How it works</h2>
+<p>FlowCraft stores your flows as JSON (via Home Assistant's own frontend user-data storage, with a <code>localStorage</code> fallback) and compiles them client-side into standard Home Assistant automation/script configuration, which it then pushes through the normal <code>config/automation/config/*</code> and <code>config/script/config/*</code> REST endpoints — the same ones the built-in automation editor uses. There is no backend component, no custom integration, and no YAML to hand-edit. Deployed automations/scripts are ordinary Home Assistant entities you can inspect, trace, and (if you ever want to) edit by hand like any other.</p>
+<h2 id="contributing">Contributing</h2>
+<p>Issues and pull requests are welcome. This is a single-file project by design — please keep additions self-contained within <code>flowcraft.js</code> unless there's a strong reason to split it up.</p>
+<h2 id="contact">Contact</h2>
+<p>Questions and bug reports: please open a <a href="https://github.com/robine2006/ha-flowcraft/issues">GitHub issue</a>.</p>
+<h2 id="license">License</h2>
+<p>MIT — see <a href="LICENSE">LICENSE</a>.</p></main></body></html>
